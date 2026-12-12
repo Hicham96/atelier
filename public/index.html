@@ -200,6 +200,96 @@
     .pick-body .inner{padding-left:6px}
   }
 
+
+  /* ---------- Le petit labo (mini-jeu) ---------- */
+  #labo{padding-block:clamp(56px,8vw,120px)}
+  .lab{position:relative;background:#fff;border-radius:var(--radius-lg);padding:clamp(18px,3vw,40px);min-height:540px;overflow:hidden;
+    box-shadow:0 1px 2px rgba(46,26,51,.05),0 24px 60px -30px rgba(46,26,51,.35)}
+  .lab-in{animation:labIn .55s var(--ease) both}
+  @keyframes labIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .lab h3{margin:0 0 6px;font-size:clamp(1.3rem,1.1rem + .8vw,1.8rem);letter-spacing:-.03em;line-height:1.1}
+  .lab .lead{margin:0 0 22px;color:var(--ink-soft)}
+  .lab-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .lab-pick{border:0;border-radius:22px;padding:22px 16px 18px;background:var(--bg);cursor:pointer;display:grid;justify-items:center;gap:10px;font:inherit;font-weight:600;color:var(--ink);
+    transition:transform .3s var(--ease),box-shadow .3s;animation:labIn .5s var(--ease) both;animation-delay:calc(var(--i)*60ms)}
+  .lab-pick:hover{transform:translateY(-4px) rotate(-1deg);box-shadow:0 16px 30px -18px rgba(46,26,51,.5)}
+  .lab-pick svg{width:min(110px,70%);height:auto;transition:transform .4s var(--ease)}
+  .lab-pick:hover svg{transform:scale(1.08) rotate(3deg)}
+  .lab-game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.95fr);gap:clamp(16px,2.5vw,34px);align-items:start}
+  .lab-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .lab-ing{border:2px solid var(--milk-2);background:var(--milk);border-radius:18px;padding:10px 8px;display:grid;justify-items:center;gap:6px;cursor:grab;font:inherit;
+    font-size:.78rem;font-weight:600;line-height:1.2;color:var(--ink);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .25s var(--ease),border-color .2s,opacity .3s}
+  .lab-ing:hover{transform:translateY(-3px);border-color:var(--rose)}
+  .lab-ing .ic{width:46px;height:46px;pointer-events:none}
+  .lab-ing .ic svg{width:100%;height:100%}
+  .lab-ing.used{opacity:.3;pointer-events:none;transform:scale(.92)}
+  .lab-ing.nope{animation:nope .45s}
+  @keyframes nope{20%,60%{transform:translateX(-7px) rotate(-3deg)}40%,80%{transform:translateX(7px) rotate(3deg)}}
+  .lab-ghost{position:fixed;left:0;top:0;width:64px;height:64px;pointer-events:none;z-index:80;filter:drop-shadow(0 10px 14px rgba(46,26,51,.3))}
+  .lab-ghost svg{width:100%;height:100%}
+  .lab-bowlbox{position:relative;display:grid;justify-items:center;gap:14px}
+  .lab-bowl{width:100%;max-width:360px;touch-action:none;cursor:pointer;transition:transform .3s var(--ease);overflow:visible}
+  .lab-bowl.hot{transform:scale(1.05)}
+  .lab-bowl.mixing{cursor:grabbing}
+  .lab-bowl .liq{transition:fill .5s}
+  .lab-bowl .lvl{transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+  .lab-bowl .splash{transform-box:fill-box;transform-origin:center;animation:splash .6s ease-out forwards}
+  @keyframes splash{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.6)}}
+  .lab-bowl.tip{animation:tip 1s var(--ease) forwards}
+  @keyframes tip{to{transform:rotate(-28deg) translate(-10px,-6px)}}
+  .lab-msg{min-height:3em;text-align:center;font-weight:600;font-size:.95rem;margin:0;max-width:30em}
+  .lab-msg.bad{color:var(--rose-deep)}
+  .lab-ring{width:100%;max-width:300px;height:10px;border-radius:10px;background:var(--milk-2);overflow:hidden}
+  .lab-ring span{display:block;height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,var(--rose),#E9B949);transition:width .2s}
+  .lab-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .lab-recipe{background:var(--milk);border-radius:22px;padding:18px 18px 14px}
+  .lab-recipe h4{margin:0 0 10px;font-size:1rem}
+  .lab-recipe ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+  .lab-recipe li{display:flex;align-items:center;gap:10px;font-size:.9rem;transition:color .3s}
+  .lab-recipe li i{width:22px;height:22px;border-radius:50%;border:2px solid var(--milk-2);background:#fff;flex:none;transition:all .35s var(--ease)}
+  .lab-recipe li.ok{color:var(--ink-soft);text-decoration:line-through}
+  .lab-recipe li.ok i{background:#4F7A55 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% no-repeat;border-color:#4F7A55;transform:scale(1.15)}
+  .lab-recipe .steps{margin:14px 0 0;font-size:.82rem;color:var(--ink-soft)}
+  .lab-back{margin-top:14px;background:none;border:0;padding:6px 0;color:var(--ink-soft);font:inherit;font-size:.85rem;cursor:pointer;text-decoration:underline}
+  .lab-done{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;min-height:460px}
+  .lab-result{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--bg) 0,var(--bg) 62%,transparent 63%)}
+  .lab-result svg{position:relative;width:66%;height:auto;animation:popIn 1s cubic-bezier(.3,1.6,.5,1) both .1s}
+  @keyframes popIn{from{opacity:0;transform:scale(.3) rotate(-12deg)}to{opacity:1;transform:none}}
+  .lab-result .rays{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.6) 0 8deg,transparent 8deg 22deg);
+    -webkit-mask:radial-gradient(circle,transparent 30%,#000 32%,#000 58%,transparent 64%);mask:radial-gradient(circle,transparent 30%,#000 32%,#000 58%,transparent 64%);animation:labSpin 14s linear infinite}
+  @keyframes labSpin{to{transform:rotate(1turn)}}
+  .lab-flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .18s ease-in-out infinite alternate}
+  @keyframes flick{from{transform:scale(1,1) skewX(-2deg)}to{transform:scale(.92,1.08) skewX(3deg)}}
+  .lab-stars{font-size:1.6rem;letter-spacing:4px;color:#E9B949;margin:6px 0 12px}
+  .lab-stars small{display:block;font-size:.88rem;letter-spacing:0;color:var(--ink-soft);font-weight:500}
+  .lab-done p{color:var(--ink-soft);margin:0 0 20px}
+  .lab-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+  .lab-confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall var(--t) cubic-bezier(.3,.6,.6,1) forwards;animation-delay:var(--d)}
+  @keyframes fall{to{transform:translate(var(--x),620px) rotate(var(--r))}}
+  @media (max-width:980px){.lab-game{grid-template-columns:1fr 1fr}.lab-recipe{grid-column:1/-1;order:-1}}
+  @media (max-width:640px){
+    .lab{padding:16px}
+    .lab-picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .lab-game{grid-template-columns:1fr}
+    .lab-shelf{grid-template-columns:repeat(3,minmax(0,1fr));order:3}
+    .lab-game{gap:12px}
+    .lab-recipe{padding:12px 14px}
+    .lab-recipe h4{margin-bottom:6px}
+    .lab-recipe ol{grid-template-columns:1fr 1fr;gap:6px 10px}
+    .lab-recipe li{font-size:.8rem;gap:6px}
+    .lab-recipe li i{width:18px;height:18px}
+    .lab-recipe .steps{display:none}
+    .lab-back{margin-top:6px;padding:2px 0}
+    .lab-bowl{max-width:220px}
+    .lab-bowlbox{gap:8px}
+    .lab-msg{min-height:2.6em;font-size:.88rem}
+    .lab-ing{padding:8px 4px;font-size:.72rem}
+    .lab-ing .ic{width:36px;height:36px}
+    .lab-done{grid-template-columns:1fr;text-align:center}
+    .lab-result{width:min(260px,80%);margin-inline:auto}
+    .lab-done .lab-acts{justify-content:center!important}
+  }
+  @media (prefers-reduced-motion:reduce){.lab,.lab *{animation:none!important;transition:none!important}}
   /* ---------- Opaque sections that sit "above" the 3D ---------- */
   .solid{background:var(--milk);z-index:6}
   #promesse{background:var(--ink);color:var(--milk);z-index:6;padding-block:clamp(56px,7vw,100px)}
@@ -314,6 +404,7 @@
     </a>
     <nav class="main" aria-label="Navigation principale">
       <a href="#ateliers">Ateliers</a>
+      <a href="#labo">Le labo</a>
       <a href="#agenda">Agenda</a>
       <a href="#nina">Nina</a>
       <a href="#faq">Questions</a>
@@ -415,6 +506,17 @@
       </div>
       </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= LE PETIT LABO (mini-jeu) ================= -->
+  <section id="labo" class="solid" aria-labelledby="labo-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="labo-title">Le petit labo</h2>
+        <p>Entraîne-toi avant l'atelier : choisis ce que tu veux fabriquer, verse les bons ingrédients dans le bol, mélange… et découvre ton produit.</p>
+      </div>
+      <div class="lab" id="lab" aria-live="polite"></div>
     </div>
   </section>
 
@@ -902,6 +1004,254 @@ form.addEventListener('submit', async e=>{
     statusEl.textContent = `${err.message} Si le problème continue, écris à bonjour@ateliersdenina.fr.`;
   }finally{ btn.disabled = false; }
 });
+
+/* =========================================================
+   LE PETIT LABO : mini-jeu (choisir, verser, mélanger, réserver)
+   ========================================================= */
+(()=>{
+const lab = document.getElementById('lab');
+const POWDER = () => `<svg viewBox="0 0 100 100"><path d="M14 80Q50 18 86 80Z" fill="#FFFFFF" stroke="#E6DCEB" stroke-width="3"/><circle cx="40" cy="60" r="3" fill="#E6DCEB"/><circle cx="58" cy="52" r="2.5" fill="#E6DCEB"/><circle cx="62" cy="68" r="3" fill="#E6DCEB"/></svg>`;
+const icon = (k,c) => k==='powder' ? POWDER() : (c ? SVG[k](c) : SVG[k]());
+const I = {
+  karite:  { n:'Beurre de karité',      ic:'shea',                     liq:'#F3E4C6' },
+  amande:  { n:'Huile d’amande douce',  ic:'drop',     c:'#E9C46A',    liq:'#F0D58A' },
+  rose:    { n:'Eau florale de rose',   ic:'petal',    c:'#E58FA6',    liq:'#F6C1CF' },
+  emuls:   { n:'Cire émulsifiante',     ic:'wax',                      liq:'#FBF3E6' },
+  cire:    { n:'Cire d’abeille',        ic:'comb',                     liq:'#F2D27A' },
+  ricin:   { n:'Huile de ricin',        ic:'drop',     c:'#D9B44A',    liq:'#EBCB73' },
+  pigment: { n:'Pigments naturels',     ic:'pigment',  c:'#B8344C',    liq:'#B8344C' },
+  mica:    { n:'Mica nacré',            ic:'pigment',  c:'#E8A0C0',    liq:'#EFA9C6' },
+  jojoba:  { n:'Huile de jojoba',       ic:'drop',     c:'#F2D27A',    liq:'#F4DE96' },
+  vanille: { n:'Vanille',               ic:'vanilla',                  liq:'#E8D3B0' },
+  coco:    { n:'Huile de coco',         ic:'coconut',                  liq:'#FAF6EE' },
+  fecule:  { n:'Fécule de maïs',        ic:'powder',                   liq:'#FFFFFF' },
+  lavande: { n:'Huile essentielle de lavande', ic:'lavender',          liq:'#C9B8E6' },
+  lin:     { n:'Graines de lin',        ic:'flax',                     liq:'#E2C58F' },
+  eau:     { n:'Eau',                   ic:'drop',     c:'#9CC9E8',    liq:'#D9ECF7' },
+  aloe:    { n:'Aloe vera',             ic:'leaf',     c:'#8CB06F',    liq:'#CFE3B8' },
+  soja:    { n:'Cire de soja',          ic:'wax',                      liq:'#F7EBD4' },
+  orange:  { n:'Huile essentielle d’orange', ic:'citrus', c:'#F3A93C', liq:'#F6C27A' },
+  cannelle:{ n:'Cannelle',              ic:'cinnamon',                 liq:'#C98B5B' },
+  citron:  { n:'Jus de citron',         ic:'citrus',   c:'#F2D04A',    liq:'#F7E58A' },
+};
+const R = {
+  creme:  { ok:['karite','amande','rose','emuls'], final:'#F6CBD6', bg:'#FBE6DF', title:'Ta crème hydratante est prête',
+            no:{ citron:'Le citron est trop acide pour la peau du visage.', cannelle:'La cannelle peut irriter la peau : on la garde pour les bougies !' } },
+  levres: { ok:['cire','karite','ricin','pigment'], final:'#B8344C', bg:'#F6DDE2', title:'Ton rouge à lèvres est prêt',
+            no:{ eau:'L’eau ne se mélange pas à la cire : ton rouge serait tout granuleux.', lin:'Le lin, c’est pour le gel des boucles !' } },
+  gloss:  { ok:['jojoba','cire','mica','vanille'], final:'#E87A9A', bg:'#F6E3F0', title:'Ton gloss est prêt',
+            no:{ citron:'Le citron pique les lèvres, aïe !', fecule:'La fécule rendrait ton gloss pâteux.' } },
+  deo:    { ok:['karite','coco','fecule','lavande'], final:'#F4EDE6', bg:'#E5EDDA', title:'Ton déodorant est prêt',
+            no:{ pigment:'Des pigments sous les bras ? Pas vraiment l’idée !', eau:'Avec de l’eau, ton déo ne tiendrait pas en stick.' } },
+  boucles:{ ok:['lin','eau','aloe','jojoba'], final:'#E7C27D', bg:'#F8EBD2', title:'Ton gel pour boucles est prêt',
+            no:{ cire:'La cire alourdirait tes boucles.', pigment:'Pas de pigments dans un gel coiffant !' } },
+  bougie: { ok:['soja','orange','cannelle','vanille'], final:'#F3E6CF', bg:'#E8E2F5', title:'Ta bougie est prête',
+            no:{ eau:'Eau et cire chaude : jamais, ça éclabousse !', rose:'Les pétales brûlent : on les garde pour décorer.' } },
+};
+const RESULT = {
+  creme: f=>`<svg viewBox="0 0 200 220"><ellipse cx="100" cy="204" rx="72" ry="10" fill="#2E1A33" opacity=".12"/><rect x="38" y="108" width="124" height="92" rx="16" fill="${f}"/><path d="M46 112Q100 50 154 112Z" fill="${f}"/><path d="M62 100Q100 70 128 92" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/><rect x="38" y="108" width="124" height="92" rx="16" fill="#fff" opacity=".28"/><rect x="62" y="138" width="76" height="34" rx="8" fill="#fff"/><text x="100" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#2E1A33" font-family="Poppins,sans-serif">fait main</text><g transform="rotate(-20 160 64)"><rect x="98" y="50" width="124" height="28" rx="9" fill="#E2B65A"/><rect x="98" y="50" width="124" height="9" rx="4" fill="#fff" opacity=".35"/></g></svg>`,
+  levres: f=>`<svg viewBox="0 0 200 220"><ellipse cx="100" cy="206" rx="46" ry="8" fill="#2E1A33" opacity=".12"/><rect x="74" y="122" width="52" height="82" rx="6" fill="#3B2140"/><rect x="80" y="126" width="8" height="74" rx="4" fill="#fff" opacity=".18"/><rect x="71" y="110" width="58" height="16" rx="4" fill="#E2B65A"/><rect x="80" y="70" width="40" height="42" rx="3" fill="#E2B65A"/><path d="M86 72V30L114 16V72Z" fill="${f}"/><path d="M90 70V34l6-3v39Z" fill="#fff" opacity=".3"/></svg>`,
+  gloss: f=>`<svg viewBox="0 0 200 220"><ellipse cx="100" cy="208" rx="40" ry="7" fill="#2E1A33" opacity=".12"/><rect x="78" y="74" width="44" height="132" rx="22" fill="#fff" opacity=".55" stroke="#E6DCEB" stroke-width="2"/><rect x="84" y="96" width="32" height="104" rx="16" fill="${f}"/><rect x="88" y="100" width="7" height="90" rx="3.5" fill="#fff" opacity=".45"/><rect x="80" y="16" width="40" height="58" rx="8" fill="#2E1A33"/><rect x="80" y="64" width="40" height="10" fill="#E2B65A"/></svg>`,
+  deo: f=>`<svg viewBox="0 0 200 220"><ellipse cx="100" cy="206" rx="54" ry="9" fill="#2E1A33" opacity=".12"/><path d="M66 96Q100 22 134 96Z" fill="${f}" stroke="#E6DCEB" stroke-width="2"/><rect x="62" y="92" width="76" height="112" rx="8" fill="#C9A27A"/><rect x="62" y="122" width="76" height="48" fill="#E7A9BA"/><text x="100" y="151" text-anchor="middle" font-size="12" font-weight="700" fill="#2E1A33" font-family="Poppins,sans-serif">déo</text><rect x="68" y="96" width="8" height="104" rx="4" fill="#fff" opacity=".2"/></svg>`,
+  boucles: f=>`<svg viewBox="0 0 200 220"><ellipse cx="100" cy="208" rx="58" ry="9" fill="#2E1A33" opacity=".12"/><path d="M58 204Q48 204 48 192V112Q48 92 74 84H126Q152 92 152 112V192Q152 204 142 204Z" fill="#B8632B" opacity=".9"/><path d="M52 150H148V192Q148 200 140 200H60Q52 200 52 192Z" fill="${f}" opacity=".55"/><rect x="64" y="118" width="72" height="44" rx="6" fill="#F6F1F7"/><text x="100" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#2E1A33" font-family="Poppins,sans-serif">boucles</text><rect x="86" y="58" width="28" height="28" fill="#2E1A33"/><rect x="94" y="36" width="12" height="24" fill="#2E1A33"/><rect x="80" y="24" width="40" height="14" rx="4" fill="#2E1A33"/><rect x="116" y="27" width="30" height="7" rx="3" fill="#2E1A33"/><rect x="58" y="96" width="8" height="96" rx="4" fill="#fff" opacity=".25"/></svg>`,
+  bougie: f=>`<svg viewBox="0 0 200 220"><ellipse cx="100" cy="206" rx="62" ry="9" fill="#2E1A33" opacity=".12"/><circle cx="100" cy="86" r="34" fill="#FFC35A" opacity=".25"/><rect x="48" y="96" width="104" height="108" rx="14" fill="#fff" opacity=".5" stroke="#E6DCEB" stroke-width="2"/><rect x="54" y="118" width="92" height="80" rx="9" fill="${f}"/><rect x="54" y="160" width="92" height="16" fill="#E2B65A"/><path d="M100 118V100" stroke="#2E1A33" stroke-width="3"/><path class="lab-flame" d="M100 68Q114 88 100 102Q86 88 100 68Z" fill="#FFB347"/><path class="lab-flame" d="M100 82Q106 92 100 100Q94 92 100 82Z" fill="#FFF1C2"/></svg>`,
+};
+const hex = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const toHex = a => '#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const mixC = (a,b,t) => { const B = hex(b); return toHex(hex(a).map((v,i)=>v+(B[i]-v)*t)); };
+const avg = list => toHex(list.map(hex).reduce((s,c)=>s.map((v,i)=>v+c[i]),[0,0,0]).map(v=>v/list.length));
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const NS = 'http://www.w3.org/2000/svg';
+const $l = id => document.getElementById(id);
+
+let st = null;
+function pickView(){
+  st = null;
+  lab.innerHTML = `<div class="lab-in"><h3>Qu’est-ce que tu veux fabriquer ?</h3><p class="lead">Choisis un produit, Nina te donne la recette.</p>
+    <div class="lab-picks">${ORDER.map((k,i)=>`<button class="lab-pick" type="button" data-lab-pick="${k}" style="--bg:${R[k].bg};--i:${i}">${RESULT[k](R[k].final)}${byKey[k].name}</button>`).join('')}</div></div>`;
+}
+function gameView(k){
+  const r = R[k];
+  st = { k, added:[], mistakes:0, progress:0, angle:0, phase:'add' };
+  const shelf = shuffle([...r.ok, ...Object.keys(r.no)]);
+  lab.innerHTML = `<div class="lab-game lab-in">
+    <div class="lab-shelf" role="group" aria-label="Ingrédients">${shelf.map(id=>`<button class="lab-ing" type="button" data-ing="${id}"><span class="ic" aria-hidden="true">${icon(I[id].ic,I[id].c)}</span>${I[id].n}</button>`).join('')}</div>
+    <div class="lab-bowlbox">
+      <svg class="lab-bowl" id="lab-bowl" viewBox="0 0 300 250" role="img" aria-label="Le bol de préparation">
+        <defs><clipPath id="lab-clip"><path d="M34 96Q34 226 150 226Q266 226 266 96Z"/></clipPath></defs>
+        <ellipse cx="150" cy="238" rx="100" ry="10" fill="#2E1A33" opacity=".1"/>
+        <path d="M28 94Q28 232 150 232Q272 232 272 94Z" fill="#EDE4EF"/>
+        <g clip-path="url(#lab-clip)">
+          <g class="lvl" id="lab-lvl" style="transform:translateY(140px)">
+            <rect class="liq" id="lab-liq" x="20" y="90" width="260" height="160" fill="#F6F1F7"/>
+            <ellipse class="liq" id="lab-top" cx="150" cy="90" rx="130" ry="14" fill="#F6F1F7"/>
+            <g id="lab-blobs"></g>
+            <g id="lab-swirl" opacity="0"><ellipse cx="150" cy="92" rx="70" ry="11" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="40 26" opacity=".75"/><ellipse cx="150" cy="92" rx="36" ry="6" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="20 14" opacity=".6"/></g>
+          </g>
+        </g>
+        <ellipse cx="150" cy="94" rx="124" ry="20" fill="none" stroke="#fff" stroke-width="6"/>
+        <ellipse cx="150" cy="94" rx="124" ry="20" fill="none" stroke="#E0D2E3" stroke-width="2"/>
+        <path d="M46 122Q54 190 110 214" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+        <g id="lab-spoon" style="transform-origin:150px 150px" opacity="0"><rect x="146" y="-14" width="9" height="118" rx="4.5" fill="#C9A27A"/><ellipse cx="150.5" cy="108" rx="16" ry="10" fill="#B88E66"/></g>
+        <g id="lab-fx"></g>
+      </svg>
+      <div class="lab-ring" aria-hidden="true"><span id="lab-prog"></span></div>
+      <p class="lab-msg" id="lab-msg">Glisse ou touche les bons ingrédients pour les verser dans le bol.</p>
+      <div class="lab-acts" id="lab-acts"></div>
+    </div>
+    <aside class="lab-recipe"><h4>Recette : ${byKey[k].name}</h4>
+      <ol id="lab-list">${r.ok.map(id=>`<li data-li="${id}"><i aria-hidden="true"></i>${I[id].n}</li>`).join('')}</ol>
+      <p class="steps">1. Verse les 4 ingrédients · 2. Mélange · 3. Coule dans le pot</p>
+      <button class="lab-back" type="button" data-lab-home>Changer de produit</button>
+    </aside></div>`;
+  bindBowl();
+}
+function say(t, bad){ const m=$l('lab-msg'); m.textContent=t; m.classList.toggle('bad',!!bad); }
+
+function addIng(id, from){
+  if(!st || st.phase!=='add') return;
+  const r = R[st.k], btn = lab.querySelector(`[data-ing="${id}"]`);
+  if(!r.ok.includes(id)){
+    st.mistakes++; btn.classList.remove('nope'); void btn.offsetWidth; btn.classList.add('nope');
+    say('Oups ! '+r.no[id], true); return;
+  }
+  if(st.added.includes(id)) return;
+  st.added.push(id); btn.classList.add('used'); btn.disabled = true;
+  const left = r.ok.length - st.added.length;
+  if(!left) st.phase = 'wait';
+  fly(btn, from, ()=>{
+    const n = st.added.length, lvl = 140 - n*26;
+    $l('lab-lvl').style.transform = `translateY(${lvl}px)`;
+    const c = avg(st.added.map(x=>I[x].liq));
+    $l('lab-liq').setAttribute('fill',c); $l('lab-top').setAttribute('fill',c);
+    const b = document.createElementNS(NS,'circle');
+    b.setAttribute('cx', 90+Math.random()*120); b.setAttribute('cy', 90+Math.random()*8); b.setAttribute('r', 8+Math.random()*8);
+    b.setAttribute('fill', I[id].liq); b.setAttribute('stroke','#fff'); b.setAttribute('stroke-opacity','.6');
+    $l('lab-blobs').appendChild(b);
+    const sp = document.createElementNS(NS,'ellipse');
+    sp.setAttribute('cx',150); sp.setAttribute('cy', 90+lvl); sp.setAttribute('rx',40); sp.setAttribute('ry',9); sp.setAttribute('fill','none');
+    sp.setAttribute('stroke','#fff'); sp.setAttribute('stroke-width','4'); sp.setAttribute('class','splash');
+    $l('lab-fx').appendChild(sp); setTimeout(()=>sp.remove(),700);
+    lab.querySelector(`[data-li="${id}"]`).classList.add('ok');
+    if(n === r.ok.length) startMix();
+    else say(['Parfait !','Bien vu !','Exactement !'][n-1]+` Encore ${r.ok.length-n}.`);
+  });
+}
+function fly(btn, from, done){
+  if(reduceMotion || !Element.prototype.animate){ done(); return; }
+  const a = from || btn.querySelector('.ic').getBoundingClientRect(), bowl = $l('lab-bowl').getBoundingClientRect();
+  const g = document.createElement('div'); g.className='lab-ghost'; g.innerHTML = btn.querySelector('.ic').innerHTML;
+  document.body.appendChild(g);
+  const x0=a.left+a.width/2-32, y0=a.top+a.height/2-32, x1=bowl.left+bowl.width/2-32, y1=bowl.top+bowl.height*.3-32;
+  g.animate([
+    { transform:`translate(${x0}px,${y0}px) scale(1) rotate(0deg)` },
+    { transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-90}px) scale(1.15) rotate(160deg)`, offset:.5 },
+    { transform:`translate(${x1}px,${y1+30}px) scale(.3) rotate(320deg)`, opacity:.2 },
+  ], { duration:650, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards' }).onfinish = ()=>{ g.remove(); done(); };
+}
+/* drag an ingredient onto the bowl (a simple tap works too) */
+let drag = null;
+const overBowl = e => { const r = $l('lab-bowl')?.getBoundingClientRect(); return !!r && e.clientX>r.left && e.clientX<r.right && e.clientY>r.top && e.clientY<r.bottom; };
+lab.addEventListener('pointerdown', e=>{
+  const b = e.target.closest('.lab-ing'); if(!b || b.disabled || st?.phase!=='add') return;
+  drag = { b, x:e.clientX, y:e.clientY, moved:false, ghost:null, id:e.pointerId };
+});
+addEventListener('pointermove', e=>{
+  if(!drag || e.pointerId!==drag.id) return;
+  if(!drag.moved && Math.hypot(e.clientX-drag.x, e.clientY-drag.y) > 8){
+    drag.moved = true; drag.ghost = document.createElement('div'); drag.ghost.className='lab-ghost';
+    drag.ghost.innerHTML = drag.b.querySelector('.ic').innerHTML; document.body.appendChild(drag.ghost);
+  }
+  if(drag.moved){
+    drag.ghost.style.transform = `translate(${e.clientX-32}px,${e.clientY-32}px) rotate(${(e.clientX-drag.x)*.2}deg)`;
+    $l('lab-bowl')?.classList.toggle('hot', overBowl(e));
+  }
+});
+const endDrag = e=>{
+  if(!drag || e.pointerId!==drag.id) return;
+  const d = drag; drag = null;
+  if(!d.moved) return;   // a tap: the click handler adds it
+  $l('lab-bowl')?.classList.remove('hot');
+  const g = d.ghost.getBoundingClientRect(); d.ghost.remove();
+  d.b.dataset.dragged = '1'; setTimeout(()=>delete d.b.dataset.dragged, 60);
+  if(e.type==='pointerup' && overBowl(e)) addIng(d.b.dataset.ing, g);
+  else say('Lâche l’ingrédient au-dessus du bol.');
+};
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+
+function startMix(){
+  st.phase = 'mix';
+  say('Tout y est ! Maintenant, tourne en rond dans le bol pour mélanger.');
+  $l('lab-spoon').setAttribute('opacity','1'); $l('lab-swirl').setAttribute('opacity','1');
+  $l('lab-acts').innerHTML = `<button class="btn ghost" type="button" data-lab-stir>Mélanger</button>`;
+}
+function stir(amount, dAngle){
+  if(!st || st.phase!=='mix') return;
+  st.progress = Math.min(1, st.progress + amount);
+  st.angle += dAngle ?? amount*900;
+  $l('lab-spoon').style.transform = `rotate(${Math.sin(st.angle*Math.PI/180)*24}deg)`;
+  $l('lab-swirl').querySelectorAll('ellipse').forEach((e,i)=>e.style.strokeDashoffset = String(-st.angle*(i ? 0.5 : 0.9)));
+  $l('lab-prog').style.width = (st.progress*100)+'%';
+  const c = mixC(avg(st.added.map(x=>I[x].liq)), R[st.k].final, st.progress);
+  $l('lab-liq').setAttribute('fill',c); $l('lab-top').setAttribute('fill',c);
+  $l('lab-blobs').setAttribute('opacity', String(1-st.progress));
+  if(st.progress >= 1){
+    st.phase = 'pour';
+    say('Texture parfaite ! Il ne reste qu’à couler ta préparation.');
+    $l('lab-acts').innerHTML = `<button class="btn" type="button" data-lab-pour>Couler dans le pot</button>`;
+  }
+}
+function bindBowl(){
+  const bowl = $l('lab-bowl'); let last = null;
+  const ang = e => { const r = bowl.getBoundingClientRect(); return Math.atan2(e.clientY-(r.top+r.height*.45), e.clientX-(r.left+r.width/2)); };
+  bowl.addEventListener('pointerdown', e=>{ if(st?.phase!=='mix') return; last = ang(e); bowl.classList.add('mixing'); try{ bowl.setPointerCapture(e.pointerId); }catch{} });
+  bowl.addEventListener('pointermove', e=>{
+    if(last===null || st?.phase!=='mix') return;
+    const a = ang(e); let d = a-last; if(d>Math.PI) d-=2*Math.PI; if(d<-Math.PI) d+=2*Math.PI; last = a;
+    stir(Math.abs(d)/(Math.PI*5), d*180/Math.PI*1.5);
+  });
+  const end = ()=>{ last = null; bowl.classList.remove('mixing'); };
+  bowl.addEventListener('pointerup', end); bowl.addEventListener('pointercancel', end);
+}
+function pour(){
+  st.phase = 'done';
+  $l('lab-bowl').classList.add('tip'); say('Ça coule…'); $l('lab-acts').innerHTML = '';
+  setTimeout(doneView, reduceMotion ? 0 : 900);
+}
+function doneView(){
+  const k = st.k, a = byKey[k], r = R[k], m = st.mistakes;
+  const stars = m===0 ? 3 : m<=2 ? 2 : 1;
+  const verdict = m===0 ? 'Sans faute ! Tu es prête pour l’atelier.' : m<=2 ? `${m} petite${m>1?'s':''} erreur${m>1?'s':''}, presque parfait.` : 'Nina t’expliquera tout en atelier, promis.';
+  const s = SESSIONS.find(x=>x.key===k && x.taken < x.cap);
+  const cta = s ? `<button class="btn" type="button" data-book="${s.id}">Réserver le ${s.w} ${fmtDate(s).d} ${fmtDate(s).m}</button>`
+                : `<button class="btn" type="button" data-lab-agenda="${k}">Réserver mon atelier</button>`;
+  lab.innerHTML = `<div class="lab-done lab-in">
+    <div class="lab-result" style="--bg:${r.bg}"><span class="rays" aria-hidden="true"></span>${RESULT[k](r.final)}</div>
+    <div><h3>Bravo ! ${r.title}.</h3>
+      <div class="lab-stars" role="img" aria-label="${stars} étoiles sur 3">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}<small>${verdict}</small></div>
+      <p>Ça, c’était la version jeu. En vrai, avec Nina, tu fabriques ${a.art} de A à Z (${a.dur}, ${a.price} €) et tu repars avec ${a.take}. Réserve ta place maintenant pour apprendre la vraie recette.</p>
+      <div class="lab-acts" style="justify-content:flex-start">${cta}<button class="btn ghost" type="button" data-lab-again="${k}">Rejouer</button><button class="btn ghost" type="button" data-lab-home>Un autre produit</button></div>
+    </div></div>`;
+  if(!reduceMotion){
+    const cf = document.createElement('div'); cf.className = 'lab-confetti';
+    const cols = [r.final,'#E7A9BA','#E9B949','#A898D3','#B5C79B','#EDB2A0'];
+    cf.innerHTML = Array.from({length:42},()=>`<i style="left:${Math.random()*100}%;background:${cols[Math.random()*cols.length|0]};--x:${(Math.random()-.5)*160}px;--r:${(Math.random()-.5)*900}deg;--t:${1.6+Math.random()*1.4}s;--d:${Math.random()*.5}s"></i>`).join('');
+    lab.appendChild(cf); setTimeout(()=>cf.remove(), 3800);
+  }
+}
+lab.addEventListener('click', e=>{
+  const t = e.target;
+  const p = t.closest('[data-lab-pick]'); if(p) return gameView(p.dataset.labPick);
+  const ing = t.closest('[data-ing]'); if(ing){ if(!ing.dataset.dragged) addIng(ing.dataset.ing); return; }
+  if(t.closest('[data-lab-stir]')) return stir(0.125);
+  if(t.closest('[data-lab-pour]')) return pour();
+  const again = t.closest('[data-lab-again]'); if(again) return gameView(again.dataset.labAgain);
+  if(t.closest('[data-lab-home]')) return pickView();
+  const ag = t.closest('[data-lab-agenda]');
+  if(ag){ setFilter(ag.dataset.labAgenda); document.getElementById('agenda').scrollIntoView({ behavior: reduceMotion?'auto':'smooth' }); }
+});
+pickView();
+})();
 
 /* header border on scroll */
 const header = document.querySelector('header.site');
