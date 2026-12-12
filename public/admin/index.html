@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Les Ateliers de Nina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  html,body{background:#F6F1F7}
+  :root{
+    --milk:#F6F1F7; --milk-2:#EDE4EF; --card:#FFFFFF; --ink:#2E1A33; --ink-soft:#6A5670; --line:rgba(46,26,51,.12);
+    --rose:#E7A9BA; --rose-deep:#C9718A; --wax:#E9B949; --leaf:#4F7A55; --mauve:#7D5A86;
+    --ease:cubic-bezier(.22,1,.36,1); --r:22px; --side:248px;
+  }
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  button,input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:3px solid var(--mauve);outline-offset:2px;border-radius:8px}
+  ::selection{background:rgba(231,169,186,.5)}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  [hidden]{display:none!important}
+
+  /* ---------- buttons, pills, fields ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:11px 20px;min-height:44px;
+    font-weight:600;font-size:.92rem;background:var(--ink);color:var(--milk);cursor:pointer;text-decoration:none;
+    transition:transform .2s var(--ease),background .2s,box-shadow .2s;white-space:nowrap}
+  .btn:hover{background:var(--mauve);transform:translateY(-1px)}
+  .btn:active{transform:scale(.97)}
+  .btn.soft{background:var(--milk-2);color:var(--ink)}
+  .btn.soft:hover{background:#e3d6e6}
+  .btn.wax{background:var(--wax);color:var(--ink)}
+  .btn.danger{background:transparent;color:#A3243B;box-shadow:inset 0 0 0 1.5px rgba(163,36,59,.35)}
+  .btn.danger:hover{background:#A3243B;color:#fff}
+  .btn[disabled]{opacity:.5;pointer-events:none}
+  .btn svg,.icon-btn svg{width:18px;height:18px;flex:none}
+  .icon-btn{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;cursor:pointer;
+    box-shadow:0 1px 2px rgba(46,26,51,.06),0 4px 14px rgba(46,26,51,.06);transition:transform .2s var(--ease),background .2s}
+  .icon-btn:hover{transform:translateY(-1px);background:var(--milk-2)}
+  .field{display:grid;gap:6px}
+  .field label{font-size:.82rem;font-weight:600;color:var(--ink-soft)}
+  .field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;font-size:16px;transition:border-color .2s,box-shadow .2s}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--mauve);box-shadow:0 0 0 4px rgba(125,90,134,.14)}
+  .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:.76rem;font-weight:600;white-space:nowrap}
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .st-pending{background:#FBEFCF;color:#8A6510}
+  .st-confirmed{background:#DDEBDD;color:#2F5A35}
+  .st-paid{background:#E6DCEB;color:#5B3F66}
+  .st-cancelled{background:#EEEAEF;color:#7B7280}
+  .st-waitlist{background:#F7DDE4;color:#9C3E58}
+  select.status{border:0;border-radius:999px;padding:6px 28px 6px 12px;font-size:.8rem;font-weight:600;cursor:pointer;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%232E1A33' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 9px center;background-size:12px;min-height:34px}
+
+  /* ---------- login ---------- */
+  .login{position:fixed;inset:0;display:grid;place-items:center;padding:20px;overflow:hidden;
+    background:radial-gradient(120% 90% at 15% 10%,#F7D6DF 0,transparent 55%),radial-gradient(110% 90% at 90% 90%,#E3D8F1 0,transparent 55%),var(--milk)}
+  .blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.75;animation:float var(--d,9s) ease-in-out infinite alternate}
+  @keyframes float{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--x,20px),var(--y,-30px)) rotate(18deg)}}
+  .login-card{position:relative;width:min(400px,100%);background:rgba(255,255,255,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border-radius:32px;padding:36px 30px 30px;box-shadow:0 30px 60px -30px rgba(46,26,51,.35);animation:rise .8s var(--ease) both}
+  .login-card h1{margin:16px 0 4px;font-size:1.7rem;line-height:1.1;letter-spacing:-.03em}
+  .login-card p{margin:0 0 22px;color:var(--ink-soft)}
+  .login-card form{display:grid;gap:14px}
+  .login-err{color:#A3243B;font-size:.88rem;min-height:1.3em}
+  .shake{animation:shake .45s}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  @keyframes rise{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:none}}
+
+  /* ---------- shell ---------- */
+  .app{min-height:100vh;display:grid;grid-template-columns:var(--side) 1fr}
+  .side{position:sticky;top:0;height:100vh;background:var(--ink);color:var(--milk);padding:26px 18px;display:flex;flex-direction:column;gap:6px}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 8px 26px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+  .brand small{display:block;font-weight:400;font-size:.75rem;opacity:.6;letter-spacing:0}
+  .nav{display:grid;gap:4px;position:relative}
+  .nav button,.nav a{display:flex;align-items:center;gap:12px;border:0;background:none;color:inherit;opacity:.7;padding:12px 14px;border-radius:14px;cursor:pointer;
+    font-weight:500;text-decoration:none;position:relative;z-index:1;transition:opacity .2s}
+  .nav button:hover,.nav a:hover{opacity:1}
+  .nav button[aria-current="page"]{opacity:1}
+  .nav svg{width:20px;height:20px;flex:none}
+  .nav .hl{position:absolute;left:0;right:0;height:48px;border-radius:14px;background:rgba(246,241,247,.12);transition:transform .45s var(--ease);z-index:0}
+  .nav .badge{margin-left:auto;background:var(--wax);color:var(--ink);font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px}
+  .side .foot{margin-top:auto;display:grid;gap:4px}
+  main{padding:clamp(18px,3vw,40px);max-width:1320px;width:100%}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+  .top h2{margin:0;font-size:clamp(1.6rem,1.2rem + 1.4vw,2.3rem);line-height:1.05;letter-spacing:-.035em}
+  .top p{margin:4px 0 0;color:var(--ink-soft)}
+  .view{animation:viewIn .55s var(--ease) both}
+  @keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border-radius:var(--r);padding:22px;box-shadow:0 1px 2px rgba(46,26,51,.05),0 8px 24px rgba(46,26,51,.05)}
+  .card h3{margin:0 0 14px;font-size:1.02rem;letter-spacing:-.01em;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .card h3 a,.card h3 button{font-size:.84rem;font-weight:500;color:var(--mauve);background:none;border:0;cursor:pointer;text-decoration:none}
+  .stagger > *{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms)}
+
+  /* ---------- overview ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}
+  .stat{position:relative;overflow:hidden}
+  .stat .lbl{font-size:.84rem;color:var(--ink-soft)}
+  .stat .num{font-size:clamp(1.9rem,1.4rem + 1.4vw,2.6rem);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
+  .stat .sub{font-size:.8rem;color:var(--ink-soft)}
+  .stat::after{content:"";position:absolute;right:-28px;top:-28px;width:96px;height:96px;border-radius:50%;background:var(--c,var(--rose));opacity:.28}
+  .grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+  .rows{display:grid}
+  .row{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px 6px;border-top:1px solid var(--line);cursor:pointer;border-radius:12px;transition:background .2s}
+  .row:first-child{border-top:0}
+  .row:hover{background:var(--milk)}
+  .datebox{width:50px;text-align:center;border-radius:14px;background:var(--milk-2);padding:6px 0;line-height:1}
+  .datebox b{display:block;font-size:1.25rem;letter-spacing:-.03em}
+  .datebox span{font-size:.7rem;color:var(--ink-soft)}
+  .row .t{font-weight:600;display:flex;align-items:center;gap:8px}
+  .row .t i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+  .row .m{font-size:.82rem;color:var(--ink-soft)}
+  .fill{height:6px;border-radius:6px;background:var(--milk-2);overflow:hidden;margin-top:7px;width:min(220px,100%)}
+  .fill span{display:block;height:100%;border-radius:6px;background:var(--c);width:0;transition:width 1.1s var(--ease)}
+  .cnt{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+  .cnt small{display:block;font-weight:400;font-size:.74rem;color:var(--ink-soft)}
+  .empty{padding:26px 8px;text-align:center;color:var(--ink-soft)}
+  .empty b{display:block;color:var(--ink);margin-bottom:4px}
+
+  /* ---------- calendar ---------- */
+  .cal-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .cal-head h3{margin:0 auto 0 6px;font-size:1.3rem;letter-spacing:-.03em;text-transform:capitalize;min-width:10ch}
+  .cal{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 2px rgba(46,26,51,.05),0 8px 24px rgba(46,26,51,.05)}
+  .dow{display:grid;grid-template-columns:repeat(7,1fr);background:var(--milk-2);font-size:.76rem;font-weight:600;color:var(--ink-soft)}
+  .dow span{padding:10px 12px}
+  .month{display:grid;grid-template-columns:repeat(7,1fr)}
+  .month.slide-l{animation:slideL .45s var(--ease)}
+  .month.slide-r{animation:slideR .45s var(--ease)}
+  @keyframes slideL{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+  @keyframes slideR{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+  .day{min-height:118px;border-top:1px solid var(--line);border-left:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:background .2s;position:relative}
+  .day:nth-child(7n+1){border-left:0}
+  .day:hover{background:#FBF8FC}
+  .day.out{background:#FAF7FA;color:#B5A9B9}
+  .day.drop{background:#F4E9F3;box-shadow:inset 0 0 0 2px var(--mauve)}
+  .day .n{font-size:.8rem;font-weight:600;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+  .day.today .n{background:var(--ink);color:var(--milk)}
+  .day .plus{position:absolute;right:8px;top:8px;opacity:0;font-size:1.1rem;color:var(--mauve);transition:opacity .2s}
+  .day:hover .plus{opacity:1}
+  .chip{border:0;text-align:left;border-radius:10px;padding:5px 8px;font-size:.74rem;line-height:1.25;cursor:grab;background:var(--bg);color:var(--ink);
+    animation:pop .4s var(--ease) both;transition:transform .2s var(--ease),box-shadow .2s;width:100%}
+  .chip:hover{transform:translateY(-1px);box-shadow:0 6px 14px -6px rgba(46,26,51,.35)}
+  .chip.dragging{opacity:.4}
+  .chip b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip.cancelled{opacity:.55;text-decoration:line-through}
+  @keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+  .agenda{display:none}
+  .agenda .g{margin-bottom:14px}
+  .agenda .g h4{margin:0 0 8px 4px;font-size:.85rem;color:var(--ink-soft);font-weight:600;text-transform:capitalize}
+  .agenda .chip{padding:12px 14px;font-size:.9rem;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;cursor:pointer}
+  .fab{position:fixed;right:18px;bottom:88px;width:58px;height:58px;border-radius:50%;border:0;background:var(--ink);color:var(--milk);display:none;place-items:center;
+    box-shadow:0 14px 30px -10px rgba(46,26,51,.6);z-index:20;cursor:pointer}
+  .fab svg{width:24px;height:24px}
+
+  /* ---------- bookings ---------- */
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .fchip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:.84rem;cursor:pointer;min-height:38px;transition:all .2s}
+  .fchip[aria-pressed="true"]{background:var(--ink);color:var(--milk);border-color:var(--ink)}
+  .fchip span{opacity:.6;margin-left:4px}
+  .search{flex:1 1 220px;position:relative}
+  .search input{width:100%;border:1.5px solid var(--line);border-radius:999px;padding:10px 14px 10px 40px;background:var(--card);font-size:16px}
+  .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--ink-soft)}
+  .blist{display:grid;gap:10px}
+  .bk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) auto auto auto;gap:14px;align-items:center;padding:14px 18px;animation:rise .5s var(--ease) both}
+  .bk .who b{display:block}
+  .bk .who a{font-size:.82rem;color:var(--ink-soft);word-break:break-all}
+  .bk .what{font-size:.88rem}
+  .bk .what i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
+  .bk .what small{display:block;color:var(--ink-soft);font-size:.78rem}
+  .bk .ppl{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bk .del{width:36px;height:36px;box-shadow:none;background:transparent}
+  .bk .del:hover{background:#F7DDE4;color:#A3243B}
+  .bk .note{grid-column:1/-1;font-size:.84rem;color:var(--ink-soft);background:var(--milk);border-radius:12px;padding:8px 12px;margin-top:-4px}
+
+  /* ---------- drawer ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(46,26,51,.35);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .35s;z-index:40}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--milk);z-index:41;transform:translateX(105%);transition:transform .5s var(--ease);
+    display:flex;flex-direction:column;box-shadow:-20px 0 60px -30px rgba(46,26,51,.5)}
+  .drawer.on{transform:none}
+  .drawer header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:22px 22px 12px}
+  .drawer header h3{margin:0;font-size:1.3rem;letter-spacing:-.03em}
+  .drawer .body{overflow:auto;padding:6px 22px 22px;flex:1}
+  .drawer form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .drawer .full{grid-column:1/-1}
+  .drawer .acts{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .drawer .acts .grow{flex:1}
+  .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pick label{position:relative;cursor:pointer}
+  .pick input{position:absolute;opacity:0}
+  .pick span{display:block;text-align:center;border-radius:14px;padding:10px 6px;font-size:.8rem;font-weight:600;background:var(--card);border:1.5px solid transparent;transition:all .2s}
+  .pick span i{display:block;width:16px;height:16px;border-radius:50%;margin:0 auto 6px;background:var(--c)}
+  .pick input:checked + span{border-color:var(--ink);background:var(--bg)}
+  .pick input:focus-visible + span{outline:3px solid var(--mauve);outline-offset:2px}
+  .sb{margin-top:26px}
+  .sb h4{margin:0 0 10px;font-size:.95rem;display:flex;justify-content:space-between}
+  .sb .it{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+  .sb .it small{display:block;color:var(--ink-soft);font-size:.78rem;word-break:break-all}
+  .form-err{grid-column:1/-1;color:#A3243B;font-size:.86rem;min-height:1.2em;margin:0}
+
+  /* ---------- toast ---------- */
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 140px));background:var(--ink);color:var(--milk);border-radius:999px;padding:12px 20px;
+    font-size:.9rem;z-index:60;transition:transform .45s var(--ease);display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px)}
+  .toast.on{transform:translate(-50%,0)}
+  .toast.err{background:#A3243B}
+  .toast svg{width:18px;height:18px;flex:none}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1100px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+  @media (max-width:820px){
+    .app{grid-template-columns:1fr}
+    .side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:30;flex-direction:row;border-radius:22px 22px 0 0}
+    .side .brand,.side .foot{display:none}
+    .nav{grid-template-columns:repeat(3,1fr);width:100%}
+    .nav button{flex-direction:column;gap:3px;font-size:.72rem;padding:8px 4px}
+    .nav .hl{height:auto;top:0;bottom:0;width:calc(100% / 3)}
+    .nav .badge{position:absolute;top:4px;right:calc(50% - 22px);margin:0}
+    main{padding-bottom:110px}
+    .mobile-bar{display:flex!important}
+    .month,.dow{display:none}
+    .cal{background:none;box-shadow:none}
+    .agenda{display:block}
+    .fab{display:grid}
+    .cal-head .btn.new{display:none}
+    .bk{grid-template-columns:1fr auto;gap:8px 12px}
+    .bk .what{grid-column:1/-1;grid-row:2}
+    .bk .ppl{grid-row:1;grid-column:2}
+    .bk select.status{grid-column:1}
+    .bk .del{grid-column:2;justify-self:end}
+    .drawer{top:auto;width:100%;height:min(92vh,100%);border-radius:28px 28px 0 0;transform:translateY(105%)}
+    .drawer.on{transform:none}
+    .toast{bottom:96px}
+  }
+  .mobile-bar{display:none;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+  .mobile-bar .brand{padding:0;color:var(--ink)}
+  @media (max-width:520px){.stats{gap:10px}.stat{padding:16px}.drawer form{grid-template-columns:1fr}.pick{grid-template-columns:repeat(2,1fr)}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .8 3.2 3 3.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 40 40"><path d="M20 3c6 7 11 13 11 20a11 11 0 0 1-22 0C9 16 14 10 20 3Z" fill="#E7A9BA"/><path d="M20 14c2.6 3.2 4.6 6 4.6 9a4.6 4.6 0 0 1-9.2 0c0-3 2-5.8 4.6-9Z" fill="#2E1A33"/></symbol>
+</svg>
+
+<!-- ================= LOGIN ================= -->
+<section class="login" id="login" hidden>
+  <span class="blob" style="width:220px;height:220px;background:#F3C3B5;left:6%;top:12%;--d:10s;--x:40px;--y:30px"></span>
+  <span class="blob" style="width:140px;height:140px;background:#BCAEDD;right:10%;top:18%;--d:8s;--x:-30px;--y:40px"></span>
+  <span class="blob" style="width:180px;height:180px;background:#BFD0A8;right:16%;bottom:10%;--d:11s;--x:-40px;--y:-20px"></span>
+  <span class="blob" style="width:110px;height:110px;background:#EBC47F;left:14%;bottom:14%;--d:7s;--x:30px;--y:-40px"></span>
+  <div class="login-card" id="login-card">
+    <svg width="46" height="46" aria-hidden="true"><use href="#i-drop"/></svg>
+    <h1>Bonjour Nina</h1>
+    <p>Connecte-toi pour gérer tes ateliers et tes inscriptions.</p>
+    <form id="login-form">
+      <div class="field">
+        <label for="pw">Mot de passe</label>
+        <input id="pw" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="login-err" id="login-err" role="alert"></p>
+      <button class="btn" type="submit">Se connecter</button>
+    </form>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <div class="brand"><svg width="34" height="34" aria-hidden="true"><use href="#i-drop"/></svg><span>Ateliers de Nina<small>Espace admin</small></span></div>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <span class="hl" id="nav-hl" aria-hidden="true"></span>
+      <button type="button" data-view="overview"><svg><use href="#i-home"/></svg>Vue d’ensemble</button>
+      <button type="button" data-view="calendar"><svg><use href="#i-cal"/></svg>Calendrier</button>
+      <button type="button" data-view="bookings"><svg><use href="#i-users"/></svg>Inscriptions<span class="badge" id="badge" hidden></span></button>
+    </nav>
+    <div class="foot nav">
+      <a href="/" target="_blank" rel="noopener"><svg><use href="#i-eye"/></svg>Voir le site</a>
+      <button type="button" id="logout"><svg><use href="#i-out"/></svg>Se déconnecter</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="mobile-bar">
+      <div class="brand"><svg width="30" height="30" aria-hidden="true"><use href="#i-drop"/></svg><span>Ateliers de Nina</span></div>
+      <button class="icon-btn" type="button" id="logout-m" aria-label="Se déconnecter"><svg><use href="#i-out"/></svg></button>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<button class="fab" id="fab" type="button" aria-label="Nouvelle session" hidden><svg><use href="#i-plus"/></svg></button>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" aria-hidden="true">
+  <header><h3 id="d-title">Session</h3><button class="icon-btn" type="button" id="d-close" aria-label="Fermer"><svg><use href="#i-x"/></svg></button></header>
+  <div class="body" id="d-body"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><svg><use href="#i-check"/></svg><span id="toast-t"></span></div>
+
+<script>
+{
+/* ---------- data & helpers ---------- */
+const AT = {
+  deo:    { name:'Déodorant',        color:'#B5C79B', bg:'#E5EDDA', price:39, start:'19:00', end:'21:00' },
+  levres: { name:'Rouge à lèvres',   color:'#D9828F', bg:'#F6DDE2', price:45, start:'10:30', end:'12:30' },
+  gloss:  { name:'Gloss',            color:'#E0A3CC', bg:'#F6E3F0', price:35, start:'11:00', end:'12:30' },
+  creme:  { name:'Crème hydratante', color:'#EDB2A0', bg:'#FBE6DF', price:49, start:'14:00', end:'16:30' },
+  boucles:{ name:'Gel pour boucles', color:'#E2B567', bg:'#F8EBD2', price:42, start:'10:30', end:'12:30' },
+  bougie: { name:'Bougies',          color:'#A898D3', bg:'#E8E2F5', price:45, start:'14:00', end:'16:00' },
+};
+const ST = { pending:'En attente', confirmed:'Confirmée', paid:'Payée', waitlist:'Liste d’attente', cancelled:'Annulée' };
+const COUNTED = ['pending','confirmed','paid'];
+const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const MSHORT = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const DAYS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const TODAY = ymd(new Date());
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const longDate = s => { const d = parse(s); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+const at = k => AT[k] || { name:k, color:'#ccc', bg:'#eee', price:0, start:'10:00', end:'12:00' };
+
+let sessions = [], bookings = [], view = 'overview', calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let bFilter = 'all', bQuery = '';
+
+async function api(path, opts = {}) {
+  const r = await fetch('/api/admin' + path, { credentials:'same-origin', ...opts,
+    headers: { 'content-type':'application/json', ...(opts.headers||{}) } });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (r.status === 401 && path !== '/login') { showLogin(); throw new Error('Connexion requise.'); }
+  if (!r.ok || j.ok === false) throw new Error(j.error || 'Erreur ' + r.status);
+  return j;
+}
+function toast(msg, err) {
+  const t = $('#toast'); $('#toast-t').textContent = msg; t.classList.toggle('err', !!err); t.classList.add('on');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2800);
+}
+function countUp(el, to, fmt = v => v) {
+  if (reduce) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 1100;
+  (function f(now){ const k = Math.min((now - t0)/dur, 1), e = 1 - Math.pow(1-k, 4);
+    el.textContent = fmt(Math.round(to*e)); if (k < 1) requestAnimationFrame(f); })(t0);
+}
+const growBars = root => requestAnimationFrame(() => requestAnimationFrame(() =>
+  root.querySelectorAll('.fill span').forEach(s => s.style.width = s.dataset.w)));
+
+/* ---------- auth ---------- */
+function showLogin() { $('#app').hidden = true; $('#fab').hidden = true; $('#login').hidden = false; setTimeout(() => $('#pw').focus(), 50); }
+async function boot() {
+  try { await api('/me'); } catch { return showLogin(); }
+  $('#login').hidden = true; $('#app').hidden = false;
+  await refresh(); go(view, true);
+}
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button'); btn.disabled = true; $('#login-err').textContent = '';
+  try { await api('/login', { method:'POST', body: JSON.stringify({ password: $('#pw').value }) }); $('#pw').value = ''; boot(); }
+  catch (err) { $('#login-err').textContent = err.message; const c = $('#login-card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+  finally { btn.disabled = false; }
+});
+const logout = async () => { try { await api('/logout', { method:'POST' }); } catch {} showLogin(); };
+$('#logout').addEventListener('click', logout); $('#logout-m').addEventListener('click', logout);
+
+async function refresh() {
+  const [s, b] = await Promise.all([api('/sessions'), api('/bookings')]);
+  sessions = s.sessions; bookings = b.bookings;
+  const pending = bookings.filter(x => x.status === 'pending').length;
+  $('#badge').hidden = !pending; $('#badge').textContent = pending;
+}
+
+/* ---------- navigation ---------- */
+const navBtns = [...document.querySelectorAll('#nav button[data-view]')];
+function moveHl() {
+  const b = navBtns.find(x => x.dataset.view === view), hl = $('#nav-hl');
+  if (!b) return;
+  if (innerWidth <= 820) hl.style.transform = `translateX(${b.offsetLeft}px)`;
+  else hl.style.transform = `translateY(${b.offsetTop}px)`;
+}
+function go(v, first) {
+  view = v;
+  navBtns.forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
+  moveHl(); render();
+  $('#fab').hidden = v !== 'calendar';
+  if (!first) scrollTo({ top:0, behavior: reduce ? 'auto' : 'smooth' });
+}
+navBtns.forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
+addEventListener('resize', moveHl);
+
+function render(anim) {
+  const el = $('#view');
+  el.innerHTML = view === 'overview' ? overviewHTML() : view === 'calendar' ? calendarHTML() : bookingsHTML();
+  el.className = 'view'; void el.offsetWidth; if (anim !== false) el.className = 'view';
+  if (view === 'overview') afterOverview();
+  if (view === 'calendar') afterCalendar(anim);
+  if (view === 'bookings') afterBookings();
+}
+
+/* ---------- overview ---------- */
+function upcoming() { return sessions.filter(s => s.date >= TODAY && s.status === 'open'); }
+function overviewHTML() {
+  const up = upcoming();
+  const hour = new Date().getHours();
+  const hello = hour < 18 ? 'Bonjour Nina' : 'Bonsoir Nina';
+  const next = up.slice(0, 6);
+  const recent = bookings.slice(0, 6);
+  return `
+  <div class="top"><div><h2>${hello}</h2><p>${longDate(TODAY).replace(/^./, c => c.toUpperCase())}</p></div>
+    <button class="btn" type="button" data-new><svg><use href="#i-plus"/></svg>Nouvelle session</button></div>
+  <div class="stats stagger">
+    <div class="card stat" style="--i:0;--c:#EDB2A0"><div class="lbl">Ateliers à venir</div><div class="num" data-n="sessions">0</div><div class="sub">programmés</div></div>
+    <div class="card stat" style="--i:1;--c:#A898D3"><div class="lbl">Places réservées</div><div class="num" data-n="seats">0</div><div class="sub" data-n="fillsub">sur les ateliers à venir</div></div>
+    <div class="card stat" style="--i:2;--c:#E9B949"><div class="lbl">Demandes à traiter</div><div class="num" data-n="pending">0</div><div class="sub">en attente de confirmation</div></div>
+    <div class="card stat" style="--i:3;--c:#B5C79B"><div class="lbl">Chiffre d’affaires prévu</div><div class="num" data-n="revenue">0</div><div class="sub">sur les ateliers à venir</div></div>
+  </div>
+  <div class="grid2 stagger">
+    <section class="card" style="--i:4"><h3>Prochains ateliers <button type="button" data-goto="calendar">Calendrier</button></h3>
+      <div class="rows">${next.length ? next.map(sessionRow).join('') : `<div class="empty"><b>Aucun atelier programmé</b>Crée ta première session pour qu’elle apparaisse sur le site.</div>`}</div></section>
+    <section class="card" style="--i:5"><h3>Dernières demandes <button type="button" data-goto="bookings">Tout voir</button></h3>
+      <div class="rows">${recent.length ? recent.map(b => `
+        <div class="row" data-open="${b.session_id}">
+          <div class="datebox" style="background:${at(b.atelier).bg}"><b>${b.people}</b><span>pl.</span></div>
+          <div><div class="t">${esc(b.name)}</div><div class="m">${esc(at(b.atelier).name)}${b.date ? ', ' + longDate(b.date) : ''}</div></div>
+          <span class="pill st-${b.status}">${ST[b.status]}</span>
+        </div>`).join('') : `<div class="empty"><b>Pas encore de demande</b>Les inscriptions du site arriveront ici.</div>`}</div></section>
+  </div>`;
+}
+function sessionRow(s) {
+  const a = at(s.atelier), d = parse(s.date), pct = Math.min(100, Math.round(s.booked / s.capacity * 100));
+  return `<div class="row" data-open="${s.id}" style="--c:${a.color}">
+    <div class="datebox" style="background:${a.bg}"><b>${d.getDate()}</b><span>${MSHORT[d.getMonth()]}</span></div>
+    <div><div class="t"><i></i>${esc(a.name)}${s.label ? ` <span class="pill st-waitlist" style="font-size:.7rem">${esc(s.label)}</span>` : ''}</div>
+      <div class="m">${DAYS[d.getDay()]}, ${esc(s.start_time)} – ${esc(s.end_time)}</div>
+      <div class="fill"><span data-w="${pct}%"></span></div></div>
+    <div class="cnt">${s.booked}/${s.capacity}<small>${s.waiting ? s.waiting + ' en attente' : s.booked >= s.capacity ? 'complet' : 'places'}</small></div>
+  </div>`;
+}
+function afterOverview() {
+  const up = upcoming();
+  const seats = up.reduce((n, s) => n + s.booked, 0), cap = up.reduce((n, s) => n + s.capacity, 0);
+  const upIds = new Set(up.map(s => s.id));
+  const revenue = bookings.filter(b => upIds.has(b.session_id) && COUNTED.includes(b.status))
+    .reduce((n, b) => n + b.people * (sessions.find(s => s.id === b.session_id)?.price || 0), 0);
+  const q = k => $(`[data-n="${k}"]`);
+  countUp(q('sessions'), up.length);
+  countUp(q('seats'), seats);
+  countUp(q('pending'), bookings.filter(b => b.status === 'pending').length);
+  countUp(q('revenue'), revenue, v => v.toLocaleString('fr-FR') + ' €');
+  q('fillsub').textContent = cap ? `${Math.round(seats / cap * 100)} % de remplissage` : 'sur les ateliers à venir';
+  growBars($('#view'));
+}
+
+/* ---------- calendar ---------- */
+function calendarHTML() {
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  const first = new Date(y, m, 1), offset = (first.getDay() + 6) % 7, start = new Date(y, m, 1 - offset);
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), key = ymd(d);
+    if (i >= 35 && d.getMonth() !== m) break;
+    const list = sessions.filter(s => s.date === key);
+    cells.push(`<div class="day ${d.getMonth() !== m ? 'out' : ''} ${key === TODAY ? 'today' : ''}" data-day="${key}">
+      <span class="n">${d.getDate()}</span><span class="plus" aria-hidden="true">+</span>
+      ${list.map((s, j) => chipHTML(s, j)).join('')}</div>`);
+  }
+  const monthList = sessions.filter(s => { const d = parse(s.date); return d.getFullYear() === y && d.getMonth() === m; });
+  const groups = {}; monthList.forEach(s => (groups[s.date] ||= []).push(s));
+  return `
+  <div class="top"><div><h2>Calendrier</h2><p>Clique sur un jour pour ajouter une session, glisse une session pour la déplacer.</p></div></div>
+  <div class="cal-head">
+    <button class="icon-btn" type="button" data-month="-1" aria-label="Mois précédent"><svg><use href="#i-left"/></svg></button>
+    <button class="icon-btn" type="button" data-month="1" aria-label="Mois suivant"><svg><use href="#i-right"/></svg></button>
+    <h3>${MONTHS[m]} ${y}</h3>
+    <button class="btn soft" type="button" data-month="0">Aujourd’hui</button>
+    <button class="btn new" type="button" data-new><svg><use href="#i-plus"/></svg>Nouvelle session</button>
+  </div>
+  <div class="cal">
+    <div class="dow">${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(d => `<span>${d}</span>`).join('')}</div>
+    <div class="month" id="month">${cells.join('')}</div>
+    <div class="agenda" id="agenda">${Object.keys(groups).length ? Object.keys(groups).sort().map(k => `
+      <div class="g"><h4>${longDate(k)}</h4>${groups[k].map(s => { const a = at(s.atelier); return `
+        <button class="chip ${s.status}" type="button" data-open="${s.id}" style="--bg:${a.bg}">
+          <span><b>${esc(a.name)}</b>${esc(s.start_time)} – ${esc(s.end_time)}</span><span>${s.booked}/${s.capacity}</span></button>`; }).join('')}</div>`).join('')
+      : `<div class="card empty"><b>Rien en ${MONTHS[m]}</b>Touche le bouton + pour programmer un atelier.</div>`}</div>
+  </div>`;
+}
+function chipHTML(s, j) {
+  const a = at(s.atelier);
+  return `<button class="chip ${s.status}" type="button" draggable="true" data-open="${s.id}" style="--bg:${a.bg};animation-delay:${j * 40}ms"
+    aria-label="${esc(a.name)}, ${esc(s.start_time)}, ${s.booked} sur ${s.capacity}"><b>${esc(a.name)}</b>${esc(s.start_time)} · ${s.booked}/${s.capacity}</button>`;
+}
+let dragId = null;
+function afterCalendar(dir) {
+  const month = $('#month');
+  if (dir === 'l' || dir === 'r') month.classList.add('slide-' + dir);
+  month.addEventListener('dragstart', e => { const c = e.target.closest('.chip'); if (!c) return;
+    dragId = Number(c.dataset.open); c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.open); });
+  month.addEventListener('dragend', e => { e.target.closest('.chip')?.classList.remove('dragging'); month.querySelectorAll('.drop').forEach(d => d.classList.remove('drop')); });
+  month.addEventListener('dragover', e => { const d = e.target.closest('.day'); if (!d || dragId == null) return; e.preventDefault();
+    month.querySelectorAll('.drop').forEach(x => x !== d && x.classList.remove('drop')); d.classList.add('drop'); });
+  month.addEventListener('drop', async e => {
+    const d = e.target.closest('.day'); if (!d || dragId == null) return; e.preventDefault();
+    const s = sessions.find(x => x.id === dragId), date = d.dataset.day; dragId = null;
+    if (!s || s.date === date) return render(false);
+    const old = s.date; s.date = date; render(false);
+    try { await api('/sessions/' + s.id, { method:'PUT', body: JSON.stringify({ date }) }); toast(`${at(s.atelier).name} déplacé au ${longDate(date)}`); }
+    catch (err) { s.date = old; render(false); toast(err.message, true); }
+  });
+}
+
+/* ---------- bookings ---------- */
+function filteredBookings() {
+  const q = bQuery.trim().toLowerCase();
+  return bookings.filter(b => (bFilter === 'all' || b.status === bFilter) &&
+    (!q || [b.name, b.email, at(b.atelier).name].join(' ').toLowerCase().includes(q)));
+}
+function bookingsHTML() {
+  const counts = { all: bookings.length }; bookings.forEach(b => counts[b.status] = (counts[b.status] || 0) + 1);
+  return `
+  <div class="top"><div><h2>Inscriptions</h2><p>${bookings.length} demande${bookings.length > 1 ? 's' : ''} au total.</p></div>
+    <button class="btn soft" type="button" id="csv"><svg><use href="#i-dl"/></svg>Exporter en CSV</button></div>
+  <div class="tools">
+    <div class="chips" role="group" aria-label="Filtrer par statut">
+      ${[['all','Toutes'],...Object.entries(ST)].map(([k,l]) => `<button class="fchip" type="button" data-f="${k}" aria-pressed="${bFilter === k}">${l}<span>${counts[k] || 0}</span></button>`).join('')}
+    </div>
+    <label class="search"><span class="sr-only">Rechercher</span><svg><use href="#i-search"/></svg>
+      <input id="q" type="search" placeholder="Nom, email ou atelier" value="${esc(bQuery)}"></label>
+  </div>
+  <div class="blist" id="blist">${blistHTML()}</div>`;
+}
+function blistHTML() {
+  const list = filteredBookings();
+  if (!list.length) return `<div class="card empty"><b>${bookings.length ? 'Aucun résultat' : 'Pas encore d’inscription'}</b>${bookings.length ? 'Change le filtre ou la recherche.' : 'Les demandes envoyées depuis le site apparaîtront ici.'}</div>`;
+  return list.map((b, i) => { const a = at(b.atelier); return `
+    <article class="card bk" style="--c:${a.color};animation-delay:${Math.min(i, 12) * 40}ms">
+      <div class="who"><b>${esc(b.name)}</b><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></div>
+      <div class="what"><i></i>${esc(a.name)}<small>${b.date ? longDate(b.date) + ', ' + esc(b.start_time) : 'Session supprimée'}</small></div>
+      <div class="ppl">${b.people} place${b.people > 1 ? 's' : ''}</div>
+      <select class="status st-${b.status}" data-bk="${b.id}" aria-label="Statut de ${esc(b.name)}">
+        ${Object.entries(ST).map(([k,l]) => `<option value="${k}" ${k === b.status ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <button class="icon-btn del" type="button" data-del="${b.id}" aria-label="Supprimer la demande de ${esc(b.name)}"><svg><use href="#i-trash"/></svg></button>
+      ${b.skin || b.message ? `<div class="note">${b.skin ? `<b>Peau / cheveux :</b> ${esc(b.skin)}. ` : ''}${esc(b.message || '')}</div>` : ''}
+    </article>`; }).join('');
+}
+function afterBookings() {
+  $('#q').addEventListener('input', e => { bQuery = e.target.value; $('#blist').innerHTML = blistHTML(); });
+  $('#csv').addEventListener('click', () => {
+    const rows = [['Date demande','Prénom','Email','Atelier','Date atelier','Heure','Places','Statut','Peau / cheveux','Message']]
+      .concat(filteredBookings().map(b => [b.created_at, b.name, b.email, at(b.atelier).name, b.date || '', b.start_time || '', b.people, ST[b.status], b.skin || '', b.message || '']));
+    const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+    a.download = `inscriptions-${TODAY}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+}
+async function setBookingStatus(id, status) {
+  const b = bookings.find(x => x.id === id); if (!b) return;
+  const old = b.status; b.status = status;
+  try { await api('/bookings/' + id, { method:'PUT', body: JSON.stringify({ status }) }); await refresh(); toast(`${b.name} : ${ST[status].toLowerCase()}`); }
+  catch (err) { b.status = old; toast(err.message, true); }
+  if (view === 'bookings') $('#blist').innerHTML = blistHTML(); else render(false);
+  if ($('#drawer').classList.contains('on') && openId) openSession(openId, true);
+}
+async function deleteBooking(id) {
+  const b = bookings.find(x => x.id === id);
+  if (!b || !confirmDelete(`la demande de ${b.name}`)) return;
+  try { await api('/bookings/' + id, { method:'DELETE' }); await refresh(); toast('Demande supprimée'); render(false); }
+  catch (err) { toast(err.message, true); }
+}
+function confirmDelete(what) { return window.confirm(`Supprimer ${what} ? Cette action est définitive.`); }
+
+/* ---------- drawer: session form ---------- */
+let openId = null, lastFocus = null;
+function openDrawer() {
+  lastFocus = document.activeElement;
+  $('#scrim').classList.add('on'); $('#drawer').classList.add('on'); $('#drawer').setAttribute('aria-hidden','false');
+  setTimeout(() => $('#drawer').querySelector('input,select,button')?.focus(), 80);
+}
+function closeDrawer() {
+  $('#scrim').classList.remove('on'); $('#drawer').classList.remove('on'); $('#drawer').setAttribute('aria-hidden','true'); openId = null;
+  lastFocus?.focus?.();
+}
+$('#scrim').addEventListener('click', closeDrawer); $('#d-close').addEventListener('click', closeDrawer);
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#drawer').classList.contains('on')) closeDrawer(); });
+
+function openSession(id, keepOpen) {
+  const s = id ? sessions.find(x => x.id === Number(id)) : null;
+  if (id && !s) return toast('Cette session n’existe plus.', true);
+  openId = s ? s.id : null;
+  const date = typeof keepOpen === 'string' ? keepOpen : s?.date || TODAY;
+  const k = s?.atelier || 'creme', a = at(k);
+  $('#d-title').textContent = s ? 'Modifier la session' : 'Nouvelle session';
+  const list = s ? bookings.filter(b => b.session_id === s.id) : [];
+  $('#d-body').innerHTML = `
+    <form id="sform" novalidate>
+      <fieldset class="full" style="border:0;padding:0;margin:0"><legend class="field" style="padding:0;margin-bottom:6px"><label as="span">Atelier</label></legend>
+        <div class="pick">${Object.entries(AT).map(([key, v]) => `<label style="--c:${v.color};--bg:${v.bg}"><input type="radio" name="atelier" value="${key}" ${key === k ? 'checked' : ''}><span><i></i>${v.name}</span></label>`).join('')}</div></fieldset>
+      <div class="field full"><label for="f-date">Date</label><input id="f-date" name="date" type="date" value="${date}" required></div>
+      <div class="field"><label for="f-start">Début</label><input id="f-start" name="start_time" type="time" value="${s?.start_time || a.start}" required></div>
+      <div class="field"><label for="f-end">Fin</label><input id="f-end" name="end_time" type="time" value="${s?.end_time || a.end}" required></div>
+      <div class="field"><label for="f-cap">Places</label><input id="f-cap" name="capacity" type="number" min="1" max="50" value="${s?.capacity || 8}" required></div>
+      <div class="field"><label for="f-price">Prix (€)</label><input id="f-price" name="price" type="number" min="0" max="10000" value="${s?.price ?? a.price}" required></div>
+      <div class="field full"><label for="f-label">Mention spéciale (facultatif)</label><input id="f-label" name="label" maxlength="60" placeholder="Spécial Noël" value="${esc(s?.label || '')}"></div>
+      ${s ? `<div class="field full"><label for="f-status">Statut</label><select id="f-status" name="status">
+        <option value="open" ${s.status === 'open' ? 'selected' : ''}>Ouverte aux inscriptions</option>
+        <option value="cancelled" ${s.status === 'cancelled' ? 'selected' : ''}>Annulée (masquée du site)</option></select></div>` : ''}
+      <p class="form-err" id="f-err" role="alert"></p>
+      <div class="acts">
+        <button class="btn grow" type="submit">${s ? 'Enregistrer' : 'Créer la session'}</button>
+        ${s ? `<button class="btn danger" type="button" id="f-del"><svg><use href="#i-trash"/></svg>Supprimer</button>` : ''}
+      </div>
+    </form>
+    ${s ? `<section class="sb"><h4>Inscriptions <span>${s.booked}/${s.capacity}</span></h4>
+      ${list.length ? list.map(b => `<div class="it"><div><b>${esc(b.name)}</b> · ${b.people} pl.<small>${esc(b.email)}</small></div>
+        <select class="status st-${b.status}" data-bk="${b.id}" aria-label="Statut de ${esc(b.name)}">${Object.entries(ST).map(([key,l]) => `<option value="${key}" ${key === b.status ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`).join('')
+        : `<div class="empty" style="padding:14px">Personne n’est encore inscrit.</div>`}</section>` : ''}`;
+  const form = $('#sform');
+  form.addEventListener('change', e => {
+    if (e.target.name === 'atelier' && !s) { const d = AT[e.target.value];
+      form.start_time.value = d.start; form.end_time.value = d.end; form.price.value = d.price; }
+  });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(form));
+    v.capacity = Number(v.capacity); v.price = Number(v.price);
+    if (!v.date || !v.start_time || !v.end_time) return $('#f-err').textContent = 'Indique la date et les horaires.';
+    if (v.end_time <= v.start_time) return $('#f-err').textContent = 'L’heure de fin doit suivre l’heure de début.';
+    const btn = form.querySelector('[type=submit]'); btn.disabled = true;
+    try {
+      if (s) await api('/sessions/' + s.id, { method:'PUT', body: JSON.stringify(v) });
+      else await api('/sessions', { method:'POST', body: JSON.stringify(v) });
+      await refresh(); closeDrawer();
+      toast(s ? 'Session enregistrée' : `${AT[v.atelier].name} ajouté le ${longDate(v.date)}`);
+      if (view === 'calendar') { calMonth = new Date(parse(v.date).getFullYear(), parse(v.date).getMonth(), 1); }
+      render(false);
+    } catch (err) { $('#f-err').textContent = err.message; }
+    finally { btn.disabled = false; }
+  });
+  $('#f-del')?.addEventListener('click', async () => {
+    if (!confirmDelete('cette session')) return;
+    try { await api('/sessions/' + s.id, { method:'DELETE' }); await refresh(); closeDrawer(); toast('Session supprimée'); render(false); }
+    catch (err) { $('#f-err').textContent = err.message; }
+  });
+  if (keepOpen !== true) openDrawer();
+}
+
+/* ---------- global clicks ---------- */
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-new]') || t.closest('#fab')) return openSession(null, view === 'calendar' && calMonth.getMonth() !== new Date().getMonth() ? ymd(calMonth) : TODAY);
+  const goto = t.closest('[data-goto]'); if (goto) return go(goto.dataset.goto);
+  const mo = t.closest('[data-month]');
+  if (mo) { const d = Number(mo.dataset.month);
+    calMonth = d === 0 ? new Date(new Date().getFullYear(), new Date().getMonth(), 1) : new Date(calMonth.getFullYear(), calMonth.getMonth() + d, 1);
+    return render(d > 0 ? 'l' : d < 0 ? 'r' : false); }
+  const op = t.closest('[data-open]'); if (op && !t.closest('select')) return openSession(op.dataset.open);
+  const day = t.closest('.day'); if (day) return openSession(null, day.dataset.day);
+  const f = t.closest('[data-f]'); if (f) { bFilter = f.dataset.f; render(false); return; }
+  const del = t.closest('[data-del]'); if (del) return deleteBooking(Number(del.dataset.del));
+});
+document.addEventListener('change', e => {
+  const sel = e.target.closest('select[data-bk]'); if (sel) { sel.className = 'status st-' + sel.value; setBookingStatus(Number(sel.dataset.bk), sel.value); }
+});
+
+boot();
+}
+</script>
+</body>
+</html>

@@ -584,17 +584,12 @@ const ATELIERS = [
 ];
 const byKey = Object.fromEntries(ATELIERS.map(a=>[a.key,a]));
 
-const SESSIONS = [
-  { id:'s1', key:'creme',   date:'2026-12-05', w:'sam.', from:'14:00', to:'16:30', taken:6 },
-  { id:'s2', key:'levres',  date:'2026-12-06', w:'dim.', from:'10:30', to:'12:30', taken:3 },
-  { id:'s3', key:'deo',     date:'2026-12-09', w:'mer.', from:'19:00', to:'21:00', taken:4 },
-  { id:'s4', key:'bougie',  date:'2026-12-12', w:'sam.', from:'14:00', to:'16:00', taken:8 },
-  { id:'s5', key:'gloss',   date:'2026-12-13', w:'dim.', from:'11:00', to:'12:30', taken:2 },
-  { id:'s6', key:'bougie',  date:'2026-12-19', w:'sam.', from:'10:00', to:'12:00', taken:5, special:'Spécial Noël' },
-  { id:'s7', key:'creme',   date:'2027-01-09', w:'sam.', from:'14:00', to:'16:30', taken:1 },
-  { id:'s8', key:'boucles', date:'2027-01-10', w:'dim.', from:'10:30', to:'12:30', taken:0 },
-];
-const CAP = 8;
+/* sessions come from the API (D1), filled by loadSessions() */
+let SESSIONS = [];
+const WD = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toSession = r => ({ id:String(r.id), key:r.atelier, date:r.date, w:WD[new Date(r.date+'T12:00:00').getDay()],
+  from:r.start_time, to:r.end_time, taken:r.booked, cap:r.capacity, price:r.price, special:r.label });
 const MONTHS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 const fmtDate = s => { const [y,m,d]=s.date.split('-'); return {d:String(+d), m:MONTHS[+m-1]}; };
 
@@ -720,10 +715,10 @@ function updateUI(k){
   slideEls.forEach((s,i)=>s.setAttribute('aria-hidden', String(i!==si)));
   document.getElementById('si-name').textContent = a.name;
   document.getElementById('si-price').textContent = `${a.dur}, ${a.price} €. Tu repars avec ${a.take}.`;
-  const s = SESSIONS.find(x=>x.key===k && x.taken < CAP);
+  const s = SESSIONS.find(x=>x.key===k && x.taken < x.cap);
   const nx = document.getElementById('si-next'), bk = document.getElementById('si-book');
-  if(s){ const d = fmtDate(s), left = CAP - s.taken;
-    nx.innerHTML = `<b>${s.w} ${d.d} ${d.m}, ${s.from}</b><span class="${left<=2?'low':''}">${left} place${left>1?'s':''} sur ${CAP}</span>`;
+  if(s){ const d = fmtDate(s), left = s.cap - s.taken;
+    nx.innerHTML = `<b>${s.w} ${d.d} ${d.m}, ${esc(s.from)}</b><span class="${left<=2?'low':''}">${left} place${left>1?'s':''} sur ${s.cap}</span>`;
     bk.dataset.book = s.id; bk.textContent = 'Réserver';
   } else { nx.innerHTML = `<b>Pas de date ouverte</b><span>Nina te prévient</span>`; bk.dataset.book = ''; bk.textContent = 'Me prévenir'; }
 }
@@ -817,43 +812,54 @@ function setFilter(f){
   filtersEl.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', String(c.dataset.f===f)));
   renderSessions();
 }
-function dotsHTML(taken){ return `<span class="dots" aria-hidden="true">${Array.from({length:CAP},(_,i)=>`<i class="${i<taken?'taken':''}"></i>`).join('')}</span>`; }
+function dotsHTML(taken, cap){ return `<span class="dots" aria-hidden="true">${Array.from({length:Math.min(cap,12)},(_,i)=>`<i class="${i<taken?'taken':''}"></i>`).join('')}</span>`; }
 function renderSessions(){
   const list = SESSIONS.filter(s => filter==='all' || s.key===filter);
-  if(!list.length){ sessionsEl.innerHTML = `<li class="empty">Pas encore de date pour cet atelier. Écris à Nina pour être prévenue de la prochaine.</li>`; return; }
+  if(agendaError){ sessionsEl.innerHTML = `<li class="empty">L’agenda n’a pas pu se charger. Recharge la page dans un instant.</li>`; return; }
+  if(!list.length){ sessionsEl.innerHTML = `<li class="empty">Pas encore de date ${filter==='all'?'programmée':'pour cet atelier'}. Écris à Nina via le formulaire pour être prévenue de la prochaine.</li>`; return; }
   sessionsEl.innerHTML = list.map(s=>{
-    const a = byKey[s.key], d = fmtDate(s), left = CAP - s.taken, full = left<=0;
+    const a = byKey[s.key], d = fmtDate(s), left = s.cap - s.taken, full = left<=0;
     return `<li class="session ${full?'full':''}">
       <div class="when"><b>${d.d}</b><span>${s.w} ${d.m}</span></div>
-      <div class="what" style="--c:${a.color}"><i aria-hidden="true"></i>${a.name}${s.special?` <em>${s.special}</em>`:''}</div>
-      <div class="hours">${s.from} – ${s.to}, ${a.price} €</div>
-      <div class="left ${left<=2&&!full?'low':''}">${dotsHTML(s.taken)}${full?'Complet':`${left} place${left>1?'s':''} sur ${CAP}`}</div>
-      ${full ? `<button class="btn ghost" type="button" data-wait="${s.id}">Me prévenir</button>`
+      <div class="what" style="--c:${a.color}"><i aria-hidden="true"></i>${a.name}${s.special?` <em>${esc(s.special)}</em>`:''}</div>
+      <div class="hours">${esc(s.from)} – ${esc(s.to)}, ${s.price} €</div>
+      <div class="left ${left<=2&&!full?'low':''}">${dotsHTML(s.taken, s.cap)}${full?'Complet':`${left} place${left>1?'s':''} sur ${s.cap}`}</div>
+      ${full ? `<button class="btn ghost" type="button" data-book="${s.id}">Liste d’attente</button>`
              : `<button class="btn" type="button" data-book="${s.id}">Réserver</button>`}
     </li>`;}).join('');
 }
-renderSessions();
-
 /* booking form */
 const fSession = document.getElementById('f-session');
-fSession.innerHTML = `<option value="">Choisis un atelier</option>` + SESSIONS.map(s=>{
-  const a = byKey[s.key], d = fmtDate(s), full = s.taken>=CAP;
-  return `<option value="${s.id}" ${full?'disabled':''}>${a.name}, ${s.w} ${d.d} ${d.m} à ${s.from}${full?' (complet)':''}</option>`;
-}).join('') + `<option value="prive">Atelier privé ou carte cadeau</option>`;
+function fillSelect(){
+  const keep = fSession.value;
+  fSession.innerHTML = `<option value="">Choisis un atelier</option>` + SESSIONS.map(s=>{
+    const a = byKey[s.key], d = fmtDate(s), full = s.taken>=s.cap;
+    return `<option value="${s.id}">${a.name}, ${s.w} ${d.d} ${d.m} à ${esc(s.from)}${full?' (liste d’attente)':''}</option>`;
+  }).join('') + `<option value="prive">Atelier privé ou carte cadeau</option>`;
+  fSession.value = keep;
+}
+let agendaError = false;
+async function loadSessions(){
+  try{
+    const r = await fetch('/api/sessions', {headers:{accept:'application/json'}});
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.error);
+    SESSIONS = j.sessions.filter(x=>byKey[x.atelier]).map(toSession); agendaError = false;
+  }catch(err){ agendaError = true; }
+  renderSessions(); fillSelect(); updateUI(ORDER[si]);
+}
+loadSessions();
 
 document.addEventListener('click', e=>{
   const b = e.target.closest('[data-book]');
-  const w = e.target.closest('[data-wait]');
-  if(!b && !w) return;
+  if(!b) return;
   if(b){ fSession.value = b.dataset.book; }
-  if(w){ fSession.value = ''; const s = SESSIONS.find(x=>x.id===w.dataset.wait);
-    document.getElementById('f-msg').value = `Prévenez-moi si une place se libère : ${byKey[s.key].name}, ${s.w} ${fmtDate(s).d} ${fmtDate(s).m}.`; }
   document.getElementById('reserver').scrollIntoView({behavior: reduceMotion?'auto':'smooth'});
   setTimeout(()=>document.getElementById('f-name').focus({preventScroll:true}), reduceMotion?0:700);
 });
 
 const form = document.getElementById('booking');
-form.addEventListener('submit', e=>{
+form.addEventListener('submit', async e=>{
   e.preventDefault();
   const v = Object.fromEntries(new FormData(form));
   const errs = {
@@ -870,11 +876,27 @@ form.addEventListener('submit', e=>{
     if(errs[k] && !first) first = input;
   }
   if(first){ first.focus(); return; }
-  const s = SESSIONS.find(x=>x.id===v.session);
-  const label = s ? `${byKey[s.key].name}, ${s.w} ${fmtDate(s).d} ${fmtDate(s).m} à ${s.from}` : 'Atelier privé ou carte cadeau';
-  const body = `Bonjour Nina,\n\nJe souhaite réserver : ${label}\nNombre de places : ${v.people}\nPrénom : ${v.name}\nEmail : ${v.email}\n${v.skin?`Peau / cheveux : ${v.skin}\n`:''}${v.msg?`\n${v.msg}\n`:''}\nMerci !`;
-  window.location.href = `mailto:bonjour@ateliersdenina.fr?subject=${encodeURIComponent('Réservation : '+label)}&body=${encodeURIComponent(body)}`;
-  document.getElementById('status').textContent = 'Ta messagerie s’ouvre avec ta demande : envoie-la pour bloquer ta place. Si rien ne s’ouvre, écris à bonjour@ateliersdenina.fr.';
+  const statusEl = document.getElementById('status');
+  if(v.session==='prive'){
+    const body = `Bonjour Nina,\n\nJe voudrais organiser un atelier privé ou offrir une carte cadeau.\nNombre de places : ${v.people}\nPrénom : ${v.name}\nEmail : ${v.email}\n${v.msg?`\n${v.msg}\n`:''}`;
+    window.location.href = `mailto:bonjour@ateliersdenina.fr?subject=${encodeURIComponent('Atelier privé ou carte cadeau')}&body=${encodeURIComponent(body)}`;
+    statusEl.textContent = 'Ta messagerie s’ouvre avec ta demande. Si rien ne s’ouvre, écris à bonjour@ateliersdenina.fr.';
+    return;
+  }
+  const btn = form.querySelector('[type=submit]');
+  btn.disabled = true; statusEl.textContent = 'Envoi de ta demande…';
+  try{
+    const r = await fetch('/api/bookings', { method:'POST', headers:{'content-type':'application/json'},
+      body: JSON.stringify({ session_id:Number(v.session), name:v.name, email:v.email, people:Number(v.people), skin:v.skin, message:v.msg }) });
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.error || 'Envoi impossible.');
+    statusEl.textContent = j.status==='waitlist'
+      ? `C’est noté, ${v.name.trim()} : la session est complète, tu es sur liste d’attente. Nina te prévient par email si une place se libère.`
+      : `C’est noté, ${v.name.trim()} ! Ta demande est enregistrée. Nina te confirme ta place par email et t’envoie le lien de paiement.`;
+    form.reset(); loadSessions();
+  }catch(err){
+    statusEl.textContent = `${err.message} Si le problème continue, écris à bonjour@ateliersdenina.fr.`;
+  }finally{ btn.disabled = false; }
 });
 
 /* header border on scroll */
