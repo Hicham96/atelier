@@ -575,7 +575,11 @@ function afterBookings() {
 async function setBookingStatus(id, status) {
   const b = bookings.find(x => x.id === id); if (!b) return;
   const old = b.status; b.status = status;
-  try { await api('/bookings/' + id, { method:'PUT', body: JSON.stringify({ status }) }); await refresh(); toast(`${b.name} : ${ST[status].toLowerCase()}`); }
+  try {
+    const r = await api('/bookings/' + id, { method:'PUT', body: JSON.stringify({ status }) }); await refresh();
+    if (status === 'confirmed' && old !== 'confirmed') toast(r.emailed ? `${b.name} : confirmée, email envoyé` : r.canMail ? `${b.name} : confirmée, mais l’email n’est pas parti` : `${b.name} : confirmée (emails pas encore activés)`, r.canMail && !r.emailed);
+    else toast(`${b.name} : ${ST[status].toLowerCase()}`);
+  }
   catch (err) { b.status = old; toast(err.message, true); }
   if (view === 'bookings') $('#blist').innerHTML = blistHTML(); else render(false);
   if ($('#drawer').classList.contains('on') && openId) openSession(openId, true);

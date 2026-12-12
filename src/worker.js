@@ -56,6 +56,88 @@ async function isAdmin(request, env) {
   return sameString(sig, await hmac(env.ADMIN_PASSWORD, 'admin:' + exp));
 }
 
+/* ---------------- emails (Resend) ----------------
+   Secret RESEND_API_KEY : clé API Resend.
+   NOTIFY_EMAIL          : l'adresse de Nina, qui reçoit chaque nouvelle demande.
+   MAIL_FROM             : expéditeur, ex. "Les Ateliers de Nina <bonjour@ateliersdenina.fr>".
+                           Sans domaine vérifié chez Resend, seuls les emails à Nina partent. */
+const NAMES = { deo:'Déodorant', levres:'Rouge à lèvres', gloss:'Gloss', creme:'Crème hydratante', boucles:'Gel pour boucles', bougie:'Bougies' };
+const DAYS_FR = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const MONTHS_FR = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+function frDate(d) { const [y, m, dd] = d.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, dd)); return `${DAYS_FR[t.getUTCDay()]} ${dd} ${MONTHS_FR[m - 1]}`; }
+const canMailClients = (env) => !!(env.RESEND_API_KEY && env.MAIL_FROM && !/resend\.dev/i.test(env.MAIL_FROM));
+const fromAddr = (env) => env.MAIL_FROM || 'Les Ateliers de Nina <onboarding@resend.dev>';
+
+function layout(title, body, footer) {
+  return `<!doctype html><html lang="fr"><body style="margin:0;background:#F6F1F7;font-family:Poppins,Helvetica,Arial,sans-serif;color:#2E1A33">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F1F7;padding:28px 12px"><tr><td align="center">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;background:#ffffff;border-radius:24px;overflow:hidden">
+    <tr><td style="background:#2E1A33;padding:22px 28px;color:#F6F1F7;font-size:17px;font-weight:700">Les Ateliers de Nina <span style="font-weight:400;opacity:.7;font-size:13px">· Cosmétiques faits maison, Paris</span></td></tr>
+    <tr><td style="padding:28px">
+      <h1 style="margin:0 0 14px;font-size:24px;line-height:1.2;letter-spacing:-.02em">${title}</h1>
+      ${body}
+    </td></tr>
+    <tr><td style="padding:0 28px 26px;font-size:13px;color:#5E4A63">${footer || ''}</td></tr>
+  </table></td></tr></table></body></html>`;
+}
+function recap(s, b) {
+  const row = (k, v) => `<tr><td style="padding:6px 0;color:#5E4A63;font-size:14px;width:120px">${k}</td><td style="padding:6px 0;font-size:15px;font-weight:600">${v}</td></tr>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#F6F1F7;border-radius:16px;padding:10px 18px;margin:18px 0">
+    ${row('Atelier', esc(NAMES[s.atelier] || s.atelier))}
+    ${row('Date', `${esc(frDate(s.date))}, ${esc(s.start_time)} – ${esc(s.end_time)}`)}
+    ${row('Places', `${b.people}`)}
+    ${row('Prix', `${s.price * b.people} €${b.people > 1 ? ` (${s.price} € × ${b.people})` : ''}`)}
+  </table>`;
+}
+
+async function sendMail(env, msg) {
+  if (!env.RESEND_API_KEY) return false;
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: fromAddr(env), ...msg }),
+    });
+    if (!r.ok) console.error('Resend', r.status, await r.text());
+    return r.ok;
+  } catch (err) { console.error('Resend', err); return false; }
+}
+
+function mailNina(env, s, b, origin) {
+  if (!env.NOTIFY_EMAIL) return null;
+  const wait = b.status === 'waitlist';
+  return sendMail(env, {
+    to: [env.NOTIFY_EMAIL], reply_to: b.email,
+    subject: `${wait ? 'Liste d’attente' : 'Nouvelle demande'} : ${b.name}, ${NAMES[s.atelier]} du ${frDate(s.date)}`,
+    html: layout(wait ? 'Quelqu’un attend une place' : 'Nouvelle demande de réservation',
+      `<p style="margin:0;font-size:15px;line-height:1.6"><b>${esc(b.name)}</b> (<a href="mailto:${esc(b.email)}" style="color:#7D5A86">${esc(b.email)}</a>) ${wait ? 'voudrait une place mais la session est complète.' : 'veut réserver.'}</p>
+       ${recap(s, b)}
+       ${b.skin ? `<p style="margin:0 0 8px;font-size:14px"><b>Peau / cheveux :</b> ${esc(b.skin)}</p>` : ''}
+       ${b.message ? `<p style="margin:0 0 8px;font-size:14px;white-space:pre-wrap"><b>Message :</b> ${esc(b.message)}</p>` : ''}
+       <p style="margin:22px 0 0"><a href="${origin}/admin/" style="display:inline-block;background:#2E1A33;color:#F6F1F7;text-decoration:none;font-weight:600;border-radius:999px;padding:12px 22px">Ouvrir l’admin</a></p>`,
+      'Tu peux répondre directement à cet email pour écrire à la cliente.'),
+  });
+}
+
+function mailClient(env, s, b, kind) {
+  if (!canMailClients(env)) return null;
+  const first = esc(b.name.split(' ')[0]);
+  const T = {
+    received: { subject: `Ta demande pour l’atelier ${NAMES[s.atelier]} est bien reçue`, title: `Merci ${first}, c’est noté !`,
+      intro: 'Ta demande de réservation est bien arrivée. Nina la regarde et te confirme ta place par email très vite.' },
+    waitlist: { subject: `Liste d’attente : atelier ${NAMES[s.atelier]}`, title: `Tu es sur la liste d’attente, ${first}`,
+      intro: 'Cette session est complète pour le moment. Nina t’écrit dès qu’une place se libère.' },
+    confirmed: { subject: `C’est confirmé : atelier ${NAMES[s.atelier]} le ${frDate(s.date)}`, title: `Ta place est confirmée, ${first} !`,
+      intro: 'Nina a hâte de te voir à l’atelier. Tout le matériel et les ingrédients sont fournis, tu n’as rien à apporter.' },
+  }[kind];
+  return sendMail(env, {
+    to: [b.email], reply_to: env.NOTIFY_EMAIL || undefined, subject: T.subject,
+    html: layout(T.title, `<p style="margin:0;font-size:15px;line-height:1.6">${T.intro}</p>${recap(s, b)}`,
+      'Une question ou un empêchement ? Réponds simplement à cet email.'),
+  });
+}
+
 /* ---------------- queries ---------------- */
 const SESSION_SELECT = `SELECT s.*, COALESCE(SUM(CASE WHEN b.status IN ${COUNTED} THEN b.people END), 0) AS booked,
   COALESCE(SUM(CASE WHEN b.status = 'waitlist' THEN b.people END), 0) AS waiting
@@ -71,7 +153,7 @@ async function publicSessions(env) {
   }));
 }
 
-async function createBooking(request, env) {
+async function createBooking(request, env, ctx) {
   const b = await readJson(request);
   if (!b) return fail(400, 'Requête illisible.');
   const sessionId = int(b.session_id, 1, 1e9);
@@ -86,6 +168,10 @@ async function createBooking(request, env) {
   const status = s.booked + people > s.capacity ? 'waitlist' : 'pending';
   await env.DB.prepare('INSERT INTO bookings (session_id, name, email, people, skin, message, status) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .bind(sessionId, name, email, people, str(b.skin, 120) || null, str(b.message, 1000) || null, status).run();
+  const booking = { name, email, people, status, skin: str(b.skin, 120), message: str(b.message, 1000) };
+  const origin = new URL(request.url).origin;
+  const jobs = [mailNina(env, s, booking, origin), mailClient(env, s, booking, status === 'waitlist' ? 'waitlist' : 'received')].filter(Boolean);
+  if (jobs.length) ctx.waitUntil(Promise.all(jobs));
   return json({ ok: true, status });
 }
 
@@ -106,7 +192,7 @@ function sessionFields(b, partial) {
   return { out, errors };
 }
 
-async function admin(request, env, path, method) {
+async function admin(request, env, path, method, ctx) {
   if (path === '/api/admin/login' && method === 'POST') {
     if (!env.ADMIN_PASSWORD) return fail(503, "Le mot de passe admin n'est pas encore configuré dans Cloudflare.");
     const b = await readJson(request);
@@ -170,8 +256,17 @@ async function admin(request, env, path, method) {
     if (method === 'PUT') {
       const b = await readJson(request);
       if (!b || !BOOKING_STATUS.includes(b.status)) return fail(400, 'Statut inconnu.');
-      const r = await env.DB.prepare('UPDATE bookings SET status = ? WHERE id = ?').bind(b.status, id).run();
-      return r.meta.changes ? json({ ok: true }) : fail(404, 'Inscription introuvable.');
+      const before = await env.DB.prepare(
+        'SELECT b.*, s.atelier, s.date, s.start_time, s.end_time, s.price FROM bookings b LEFT JOIN sessions s ON s.id = b.session_id WHERE b.id = ?'
+      ).bind(id).first();
+      if (!before) return fail(404, 'Inscription introuvable.');
+      await env.DB.prepare('UPDATE bookings SET status = ? WHERE id = ?').bind(b.status, id).run();
+      // Nina confirme une place : la cliente reçoit son email de confirmation (une seule fois)
+      let emailed = false;
+      if (b.status === 'confirmed' && before.status !== 'confirmed' && before.date && canMailClients(env)) {
+        emailed = await mailClient(env, before, before, 'confirmed');
+      }
+      return json({ ok: true, emailed, canMail: canMailClients(env) });
     }
     if (method === 'DELETE') {
       await env.DB.prepare('DELETE FROM bookings WHERE id = ?').bind(id).run();
@@ -182,7 +277,7 @@ async function admin(request, env, path, method) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '');
     const method = request.method;
@@ -194,8 +289,8 @@ export default {
     }
     try {
       if (path === '/api/sessions' && method === 'GET') return json({ ok: true, sessions: await publicSessions(env) });
-      if (path === '/api/bookings' && method === 'POST') return await createBooking(request, env);
-      if (path.startsWith('/api/admin/')) return await admin(request, env, path, method);
+      if (path === '/api/bookings' && method === 'POST') return await createBooking(request, env, ctx);
+      if (path.startsWith('/api/admin/')) return await admin(request, env, path, method, ctx);
       return fail(404, 'Route inconnue.');
     } catch (err) {
       console.error(err);
