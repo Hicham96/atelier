@@ -204,6 +204,7 @@
   .solid{background:var(--milk);z-index:6}
   #promesse{background:var(--ink);color:var(--milk);z-index:6;padding-block:clamp(56px,7vw,100px)}
   .promesse-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,72px);align-items:center}
+  .promesse-grid picture{display:block;height:100%}
   .promesse-photo{width:100%;height:100%;min-height:340px;object-fit:cover;border-radius:var(--radius-lg)}
   #promesse h2{color:var(--milk);margin-bottom:clamp(24px,3vw,40px)}
   .promises{display:grid;grid-template-columns:1fr;gap:26px}
@@ -389,7 +390,10 @@
   <section id="promesse" aria-labelledby="promesse-title">
     <div class="wrap">
       <div class="promesse-grid">
-      <img class="promesse-photo" src="images/atelier.jpg" alt="Quatre participantes en tablier mélangent leurs préparations autour d'une table d'atelier" width="612" height="405" loading="lazy">
+      <picture>
+        <source type="image/webp" srcset="images/atelier-900.webp 900w, images/atelier.webp 1536w" sizes="(max-width:860px) 92vw, 50vw">
+        <img class="promesse-photo" src="images/atelier.jpg" srcset="images/atelier-900.jpg 900w, images/atelier.jpg 1536w" sizes="(max-width:860px) 92vw, 50vw" alt="Pendant un atelier, l'animatrice verse de la cire fondue dans un pot, entourée de participantes, de bougies et de flacons" width="1536" height="1024" loading="lazy" decoding="async">
+      </picture>
       <div>
       <h2 id="promesse-title">Comment se passe un atelier</h2>
       <div class="promises">
@@ -944,106 +948,189 @@ async function init3D(){
   rim.position.set(4, 1, -3);
   scene.add(rim);
 
-  /* ---------- materials (2–3 per object, from the brand palette) ---------- */
+  /* ---------- materials: real glass, lacquer, pearl, cream, wax ---------- */
   const M = {
-    glass: () => new THREE.MeshPhysicalMaterial({ color:'#ffffff', roughness:0.04, metalness:0, transparent:true, opacity:0.26,
-              clearcoat:1, clearcoatRoughness:0.04, side:THREE.DoubleSide, depthWrite:false }),
-    gold:  () => new THREE.MeshStandardMaterial({ color:'#E2B65A', metalness:1, roughness:0.28 }),
-    gloss: (c,r=0.25) => new THREE.MeshPhysicalMaterial({ color:c, roughness:r, metalness:0, clearcoat:1, clearcoatRoughness:0.08 }),
-    matte: (c,r=0.75) => new THREE.MeshStandardMaterial({ color:c, roughness:r, metalness:0 }),
+    // frosted glass that really refracts what is inside (transmission pass)
+    glass: (o={}) => new THREE.MeshPhysicalMaterial({ color:'#ffffff', roughness:0.14, metalness:0, transmission:1, thickness:0.35, ior:1.5,
+              specularIntensity:1, clearcoat:1, clearcoatRoughness:0.05, side:THREE.DoubleSide, ...o }),
+    gold:   () => new THREE.MeshPhysicalMaterial({ color:'#E2B65A', metalness:1, roughness:0.24, anisotropy:0.55, clearcoat:0.35, clearcoatRoughness:0.2 }),
+    lacquer:(c) => new THREE.MeshPhysicalMaterial({ color:c, roughness:0.16, clearcoat:1, clearcoatRoughness:0.03 }),
+    satin:  (c,o={}) => new THREE.MeshPhysicalMaterial({ color:c, roughness:0.4, clearcoat:0.45, clearcoatRoughness:0.25, sheen:0.6, sheenColor:'#ffffff', sheenRoughness:0.4, ...o }),
+    pearl:  (c) => new THREE.MeshPhysicalMaterial({ color:c, roughness:0.12, clearcoat:1, clearcoatRoughness:0.04, iridescence:1, iridescenceIOR:1.35, iridescenceThicknessRange:[160,520] }),
+    cream:  (c) => new THREE.MeshPhysicalMaterial({ color:c, roughness:0.55, sheen:1, sheenColor:'#ffffff', sheenRoughness:0.35 }),
+    wax:    (c) => new THREE.MeshPhysicalMaterial({ color:c, roughness:0.42, sheen:0.6, sheenColor:'#fff1dc', sheenRoughness:0.5, emissive:'#ffb15c', emissiveIntensity:0 }),
+    matte:  (c,r=0.75) => new THREE.MeshStandardMaterial({ color:c, roughness:r, metalness:0 }),
   };
   const V = (x,y) => new THREE.Vector2(x,y);
   const lathe = (pts, seg=72) => new THREE.LatheGeometry(pts.map(p=>V(p[0],p[1])), seg);
   const cyl = (rt,rb,h,seg=64) => new THREE.CylinderGeometry(rt,rb,h,seg);
   const mesh = (g,m,{x=0,y=0,z=0,rx=0,ry=0,rz=0,order=0}={}) => { const o=new THREE.Mesh(g,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); o.renderOrder=order; return o; };
 
+  /* each builder returns the product in its final pose, plus userData.enter(tl):
+     a GSAP timeline that starts from a "closed" pose and opens it */
   const builders = {
     creme(){
       const g = new THREE.Group();
-      g.add(mesh(lathe([[0,0],[0.92,0],[1,0.06],[1,0.92],[0.95,0.98],[0.95,1.06]]), M.glass(), {order:2}));
-      g.add(mesh(cyl(0.9,0.9,0.86), M.matte('#F2B9C8',0.55), {y:0.47}));
-      // whipped dollop
+      g.add(mesh(lathe([[0,0],[0.92,0],[1,0.06],[1,0.92],[0.95,0.98],[0.95,1.06]]), M.glass()));
+      g.add(mesh(cyl(0.9,0.9,0.86), M.cream('#F2B9C8'), {y:0.47}));
+      const top = new THREE.Group();
       const pts=[]; for(let i=0;i<=24;i++){ const t=i/24; const r=0.86*Math.pow(1-t,0.75); const y=0.9+t*0.62+Math.sin(t*Math.PI*5)*0.025*(1-t); pts.push([Math.max(r,0.0001),y]); }
       pts.push([0,1.55]);
-      const dollop = new THREE.LatheGeometry(pts.reverse().map(p=>V(p[0],p[1])), 72);
-      g.add(mesh(dollop, M.matte('#F6CBD6',0.5)));
-      g.add(mesh(new THREE.TorusGeometry(0.1,0.05,16,40), M.matte('#F6CBD6',0.5), {y:1.55,rx:Math.PI/2.4}));
-      // floating gold lid, tipped open
+      top.add(mesh(new THREE.LatheGeometry(pts.reverse().map(p=>V(p[0],p[1])), 72), M.cream('#F6CBD6')));
+      top.add(mesh(new THREE.TorusGeometry(0.1,0.05,16,40), M.cream('#F6CBD6'), {y:1.55,rx:Math.PI/2.4}));
+      g.add(top);
       const lid = new THREE.Group();
       lid.add(mesh(cyl(1.04,1.04,0.32), M.gold()));
-      lid.add(mesh(cyl(0.7,0.7,0.02), M.matte('#2E1A33',0.4), {y:0.17}));
+      lid.add(mesh(cyl(0.7,0.7,0.02), M.lacquer('#2E1A33'), {y:0.17}));
       lid.position.set(0.55,2.25,-0.2); lid.rotation.set(0.35,0,-0.42);
       g.add(lid); g.userData.bob = lid;
+      g.userData.enter = tl => {          // the lid unscrews, lifts off, the cream puffs up
+        lid.position.set(0,1.22,0); lid.rotation.set(0,0,0); top.scale.set(1,0.12,1);
+        tl.to(lid.rotation,{ y:Math.PI*2, duration:0.9, ease:'power2.inOut' },0.1)
+          .to(lid.position,{ y:1.7, duration:0.9, ease:'power2.inOut' },0.1)
+          .to(lid.position,{ x:0.55, y:2.25, z:-0.2, duration:0.8, ease:'power3.out' },0.95)
+          .to(lid.rotation,{ x:0.35, z:-0.42, duration:0.8, ease:'power3.out' },0.95)
+          .to(top.scale,{ y:1, duration:0.9, ease:'back.out(2.2)' },1.0);
+      };
       return g;
     },
     levres(){
       const g = new THREE.Group();
-      g.add(mesh(cyl(0.38,0.38,1.05), M.gloss('#3B2140',0.3), {y:0.525}));
+      g.add(mesh(cyl(0.38,0.38,1.05), M.lacquer('#3B2140'), {y:0.525}));
       g.add(mesh(cyl(0.4,0.4,0.12), M.gold(), {y:1.11}));
-      g.add(mesh(cyl(0.33,0.33,0.5), M.gold(), {y:1.42}));
+      const riser = new THREE.Group();
+      riser.add(mesh(cyl(0.33,0.33,0.5), M.gold(), {y:1.42}));
       const bullet = cyl(0.27,0.27,0.75,48,1);
       const p = bullet.attributes.position;
       for(let i=0;i<p.count;i++){ if(p.getY(i)>0){ p.setY(i, 0.375 - ((p.getX(i)+0.27)/0.54)*0.42); } }
       bullet.computeVertexNormals();
-      g.add(mesh(bullet, M.gloss('#A3243B',0.32), {y:2.03}));
-      // cap lying beside
+      riser.add(mesh(bullet, M.satin('#A3243B',{ roughness:0.3, clearcoat:0.8 }), {y:2.03}));
+      g.add(riser);
       const cap = new THREE.Group();
-      cap.add(mesh(cyl(0.4,0.4,1.0), M.gloss('#3B2140',0.3)));
+      cap.add(mesh(cyl(0.4,0.4,1.0), M.lacquer('#3B2140')));
       cap.add(mesh(cyl(0.41,0.41,0.06), M.gold(), {y:-0.47}));
       cap.position.set(1.1,0.4,0.25); cap.rotation.set(0,0.4,Math.PI/2.15);
       g.add(cap); g.userData.bob = null;
+      g.userData.enter = tl => {          // the bullet twists up out of the tube
+        riser.position.y = -1.15; riser.rotation.y = 0; cap.position.x = 2.4;
+        tl.to(cap.position,{ x:1.1, duration:0.9, ease:'power3.out' },0)
+          .to(riser.position,{ y:0, duration:1.4, ease:'power2.out' },0.25)
+          .to(riser.rotation,{ y:Math.PI*3, duration:1.4, ease:'power2.out' },0.25);
+      };
       return g;
     },
     gloss(){
       const g = new THREE.Group();
-      g.add(mesh(cyl(0.24,0.26,1.5), M.gloss('#E87A9A',0.12), {y:0.75}));
-      g.add(mesh(cyl(0.3,0.31,1.56), M.glass(), {y:0.78,order:2}));
-      g.add(mesh(new THREE.SphereGeometry(0.31,48,16,0,Math.PI*2,Math.PI/2,Math.PI/2), M.glass(), {y:0,order:2}));
+      g.add(mesh(cyl(0.24,0.26,1.5), M.pearl('#E87A9A'), {y:0.75}));
+      g.add(mesh(new THREE.SphereGeometry(0.26,40,14,0,Math.PI*2,Math.PI/2,Math.PI/2), M.pearl('#E87A9A'), {y:0}));
+      g.add(mesh(cyl(0.3,0.31,1.56), M.glass({ thickness:0.15 }), {y:0.78}));
+      g.add(mesh(new THREE.SphereGeometry(0.31,48,16,0,Math.PI*2,Math.PI/2,Math.PI/2), M.glass({ thickness:0.15 }), {y:0}));
       const cap = new THREE.Group();
-      cap.add(mesh(cyl(0.3,0.3,0.95), M.gloss('#2E1A33',0.25)));
+      cap.add(mesh(cyl(0.3,0.3,0.95), M.lacquer('#2E1A33')));
       cap.add(mesh(cyl(0.31,0.31,0.08), M.gold(), {y:-0.44}));
       cap.add(mesh(cyl(0.05,0.05,0.7), M.matte('#F2E8EE',0.6), {y:-0.82}));
-      cap.add(mesh(new THREE.CapsuleGeometry(0.09,0.22,8,16), M.gloss('#E87A9A',0.15), {y:-1.25}));
+      cap.add(mesh(new THREE.CapsuleGeometry(0.09,0.22,8,16), M.pearl('#E87A9A'), {y:-1.25}));
       cap.position.set(0.05,2.55,0); cap.rotation.z = -0.12;
       g.add(cap); g.userData.bob = cap;
+      g.userData.enter = tl => {          // the cap unscrews and pulls the wand out
+        cap.position.set(0.05,2.04,0); cap.rotation.set(0,0,0);
+        tl.to(cap.rotation,{ y:Math.PI*2, duration:0.75, ease:'power1.inOut' },0.1)
+          .to(cap.position,{ y:2.55, duration:0.9, ease:'power3.out' },0.6)
+          .to(cap.rotation,{ z:-0.12, duration:0.7, ease:'power2.out' },0.9);
+      };
       return g;
     },
     deo(){
       const g = new THREE.Group();
-      g.add(mesh(cyl(0.56,0.56,1.55), M.matte('#C9A27A',0.9), {y:0.775}));
-      g.add(mesh(cyl(0.565,0.565,0.62), M.matte('#E7A9BA',0.7), {y:0.8}));
-      g.add(mesh(cyl(0.5,0.5,0.32), M.matte('#F4EDE6',0.55), {y:1.66}));
-      g.add(mesh(new THREE.SphereGeometry(0.5,48,24,0,Math.PI*2,0,Math.PI/2), M.matte('#F4EDE6',0.55), {y:1.82}));
-      g.userData.bob = null;
+      g.add(mesh(cyl(0.56,0.56,1.55), M.satin('#C9A27A',{ roughness:0.85, clearcoat:0, sheen:0.4 }), {y:0.775}));
+      g.add(mesh(cyl(0.565,0.565,0.62), M.satin('#E7A9BA',{ roughness:0.6, clearcoat:0.2 }), {y:0.8}));
+      const stick = new THREE.Group();
+      stick.add(mesh(cyl(0.5,0.5,0.32), M.cream('#F4EDE6'), {y:1.66}));
+      stick.add(mesh(new THREE.SphereGeometry(0.5,48,24,0,Math.PI*2,0,Math.PI/2), M.cream('#F4EDE6'), {y:1.82}));
+      g.add(stick); g.userData.bob = null;
+      g.userData.enter = tl => {          // the balm pushes up with a twist
+        stick.position.y = -0.55; stick.rotation.y = 0;
+        tl.to(stick.position,{ y:0, duration:1.2, ease:'back.out(1.6)' },0.2)
+          .to(stick.rotation,{ y:Math.PI*2, duration:1.2, ease:'power2.out' },0.2);
+      };
       return g;
     },
     boucles(){
       const g = new THREE.Group();
       g.add(mesh(lathe([[0,0],[0.7,0],[0.76,0.08],[0.76,1.3],[0.6,1.58],[0.27,1.7],[0.27,1.86]]),
-        new THREE.MeshPhysicalMaterial({ color:'#B8632B', roughness:0.08, transparent:true, opacity:0.8, clearcoat:1, clearcoatRoughness:0.05 }), {order:1}));
-      g.add(mesh(cyl(0.56,0.56,0.62), M.matte('#F6F1F7',0.6), {y:0.66}));
-      g.add(mesh(cyl(0.3,0.3,0.24), M.gloss('#2E1A33',0.3), {y:1.95}));
-      g.add(mesh(cyl(0.07,0.07,0.38), M.gloss('#2E1A33',0.3), {y:2.24}));
+        M.glass({ color:'#D98A4A', roughness:0.06, thickness:0.9, attenuationColor:'#B8632B', attenuationDistance:1.1 })));
+      g.add(mesh(cyl(0.56,0.56,0.62), M.satin('#F6F1F7'), {y:0.66}));
+      g.add(mesh(cyl(0.3,0.3,0.24), M.lacquer('#2E1A33'), {y:1.95}));
+      const pump = new THREE.Group();
+      pump.add(mesh(cyl(0.07,0.07,0.38), M.lacquer('#2E1A33'), {y:2.24}));
       const head = new THREE.Group();
-      head.add(mesh(new THREE.BoxGeometry(0.34,0.2,0.34), M.gloss('#2E1A33',0.3)));
-      head.add(mesh(cyl(0.05,0.06,0.42,24), M.gloss('#2E1A33',0.3), {x:0.36,y:0.03,rz:Math.PI/2}));
-      head.position.y = 2.48; g.add(head); g.userData.bob = null;
+      head.add(mesh(new THREE.BoxGeometry(0.34,0.2,0.34), M.lacquer('#2E1A33')));
+      head.add(mesh(cyl(0.05,0.06,0.42,24), M.lacquer('#2E1A33'), {x:0.36,y:0.03,rz:Math.PI/2}));
+      head.position.y = 2.48; pump.add(head);
+      const drop = mesh(new THREE.SphereGeometry(0.07,20,14), M.pearl('#E9B46A'), {x:0.6,y:2.46});
+      drop.scale.setScalar(0.001); pump.add(drop);
+      g.add(pump); g.userData.bob = null;
+      g.userData.enter = tl => {          // two pumps, a drop of gel beads at the nozzle
+        pump.position.y = 0; drop.scale.setScalar(0.001);
+        for(let i=0;i<2;i++){
+          tl.to(pump.position,{ y:-0.16, duration:0.16, ease:'power2.in' }, 0.3+i*0.5)
+            .to(pump.position,{ y:0, duration:0.34, ease:'back.out(3)' }, 0.46+i*0.5);
+        }
+        tl.to(drop.scale,{ x:1, y:1.15, z:1, duration:0.45, ease:'back.out(2.5)' },0.85)
+          .to(drop.scale,{ x:0.001, y:0.001, z:0.001, duration:0.35, ease:'power2.in' },2.4);
+      };
       return g;
     },
     bougie(){
       const g = new THREE.Group();
-      g.add(mesh(lathe([[0,0],[0.82,0],[0.88,0.06],[0.9,1.3],[0.86,1.32]]), M.glass(), {order:2}));
-      g.add(mesh(cyl(0.8,0.8,1.0), M.matte('#F3E6CF',0.65), {y:0.52}));
+      g.add(mesh(lathe([[0,0],[0.82,0],[0.88,0.06],[0.9,1.3],[0.86,1.32]]), M.glass()));
+      const wax = M.wax('#F3E6CF');
+      g.add(mesh(cyl(0.8,0.8,1.0), wax, {y:0.52}));
       g.add(mesh(cyl(0.02,0.02,0.22,12), M.matte('#2E1A33',0.9), {y:1.12}));
       const flame = mesh(new THREE.SphereGeometry(0.09,24,16), new THREE.MeshBasicMaterial({ color:'#FFC35A' }), {y:1.34});
       flame.scale.set(0.9,2.3,0.9);
-      const glow = new THREE.PointLight('#ffb347', 1.4, 3, 2); glow.position.y = 1.4;
+      const glow = new THREE.PointLight('#ffb347', 2.6, 4, 2); glow.position.y = 1.45;
       g.add(flame, glow);
-      // a tag with the gold label band
       g.add(mesh(cyl(0.905,0.905,0.2,72), M.gold(), {y:0.3}));
-      g.userData.flame = flame; g.userData.glow = glow; g.userData.bob = null;
+      const ignite = { v:1 };
+      g.userData.flame = flame; g.userData.glow = glow; g.userData.wax = wax; g.userData.ignite = ignite; g.userData.bob = null;
+      g.userData.enter = tl => {          // the wick catches, the flame lights the wax
+        ignite.v = 0;
+        tl.to(ignite,{ v:1, duration:1.4, ease:'elastic.out(1,0.4)' },0.45);
+      };
       return g;
     },
+  };
+
+  /* ---------- ingredients that float around each product ---------- */
+  const ING = {
+    deo:     [['leaf','#9DB57F',6],['chip','#F4EDE6',5]],
+    levres:  [['petal','#E7A9BA',6],['drop','#E2B65A',4]],
+    gloss:   [['drop','#E87A9A',5],['spark','#E2B65A',6]],
+    creme:   [['petal','#F6CBD6',5],['bead','#F4E6D0',4],['drop','#EDB2A0',3]],
+    boucles: [['seed','#9A6B3F',7],['drop','#D99A4E',4]],
+    bougie:  [['stick','#8A5532',3],['slice','#F2A35E',3],['flake','#F3E6CF',5]],
+  };
+  const IG = {
+    leaf:  () => { const g=new THREE.SphereGeometry(0.17,20,10); g.scale(1,0.16,0.5); return g; },
+    petal: () => { const g=new THREE.SphereGeometry(0.16,20,10,0,Math.PI*2,0,Math.PI/2); g.scale(1,0.45,0.75); return g; },
+    chip:  () => new THREE.BoxGeometry(0.15,0.035,0.1),
+    drop:  () => { const g=new THREE.SphereGeometry(0.085,20,14), p=g.attributes.position;
+             for(let i=0;i<p.count;i++){ const y=p.getY(i); if(y>0){ const k=1-y/0.085*0.9; p.setX(i,p.getX(i)*k); p.setZ(i,p.getZ(i)*k); p.setY(i,y*2.1); } }
+             g.computeVertexNormals(); return g; },
+    spark: () => new THREE.OctahedronGeometry(0.075),
+    bead:  () => new THREE.SphereGeometry(0.085,18,12),
+    seed:  () => { const g=new THREE.SphereGeometry(0.075,16,10); g.scale(1,0.45,0.6); return g; },
+    stick: () => new THREE.CylinderGeometry(0.045,0.045,0.5,14),
+    slice: () => new THREE.CylinderGeometry(0.14,0.14,0.035,28),
+    flake: () => new THREE.BoxGeometry(0.13,0.025,0.09),
+  };
+  const IM = {
+    drop:  c => new THREE.MeshPhysicalMaterial({ color:c, roughness:0.05, clearcoat:1, clearcoatRoughness:0.02, iridescence:0.5, iridescenceIOR:1.3 }),
+    spark: () => M.gold(),
+    petal: c => M.satin(c,{ side:THREE.DoubleSide }),
+    leaf:  c => M.satin(c,{ side:THREE.DoubleSide, roughness:0.5 }),
+    any:   c => M.satin(c),
   };
 
   /* ---------- auto-fit every model (guide ch.6) ---------- */
@@ -1069,6 +1156,26 @@ async function init3D(){
   const spin = new THREE.Group(); pop.add(spin);
   Object.values(products).forEach(p=>spin.add(p));
 
+  const ingGroups = {}, burst = { v:1 };
+  const nScale = isSmall() ? 0.7 : 1;
+  for(const k in ING){
+    const grp = new THREE.Group(); grp.visible = false; pop.add(grp);
+    const list = [];
+    ING[k].forEach(([type,color,n])=>{
+      const geo = IG[type](), mat = (IM[type]||IM.any)(color);
+      for(let j=0;j<Math.max(2,Math.round(n*nScale));j++) list.push(new THREE.Mesh(geo, mat));
+    });
+    list.sort(()=>Math.random()-0.5).forEach((m,i)=>{
+      m.userData = { a:i/list.length*Math.PI*2 + Math.random()*0.35, r:1.25+Math.random()*0.5, y:(Math.random()*2-1)*1.0,
+        sp:0.16+Math.random()*0.18, f:0.6+Math.random()*0.8, ph:Math.random()*6.28,
+        rx:(Math.random()-0.5)*1.6, ry:(Math.random()-0.5)*1.6, off:new THREE.Vector3() };
+      m.rotation.set(Math.random()*6, Math.random()*6, Math.random()*6);
+      m.scale.setScalar(0.8+Math.random()*0.5);
+      grp.add(m);
+    });
+    ingGroups[k] = grp;
+  }
+
   // fake blob shadow (guide ch.7, "shockingly convincing")
   const sc = document.createElement('canvas'); sc.width = sc.height = 128;
   const sx = sc.getContext('2d'); const gr = sx.createRadialGradient(64,64,0,64,64,64);
@@ -1078,8 +1185,19 @@ async function init3D(){
   shadow.rotation.x = -Math.PI/2; shadow.scale.set(1,0.75,1);
   rig.add(shadow);
 
-  let shown = null;
+  let shown = null, enterTl = null;
   const slideX = { v:0 };
+  function setShown(){
+    for(const q in products){ products[q].visible = (q===shown); ingGroups[q].visible = (q===shown); }
+  }
+  function playEnter(k){
+    if(enterTl){ enterTl.progress(1).kill(); enterTl = null; }
+    if(reduceMotion || !window.gsap){ burst.v = 1; return; }
+    const fn = products[k].userData.inner.userData.enter;
+    if(fn){ enterTl = gsap.timeline(); fn(enterTl); }
+    gsap.killTweensOf(burst);
+    gsap.fromTo(burst,{ v:0 },{ v:1, duration:1.3, ease:'back.out(1.4)', delay:0.1 });
+  }
   const pxToWorld = px => px * 2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.position.z / innerHeight;
   function show(k, instant, src){
     if(k===shown) return;
@@ -1089,14 +1207,14 @@ async function init3D(){
       gsap.killTweensOf(slideX); gsap.killTweensOf(pop.scale);
       gsap.to(slideX, { v:-dir*.14*W, duration:.42, ease:'power2.in' });
       gsap.to(pop.scale, { x:.001,y:.001,z:.001, duration:.42, ease:'power2.in', onComplete(){
-        for(const q in products) products[q].visible = (q===shown);
+        setShown(); playEnter(shown);
         slideX.v = dir*.15*W;
         gsap.to(slideX, { v:0, duration:.75, ease:'power3.out' });
         gsap.to(pop.scale, { x:1,y:1,z:1, duration:.8, ease:'back.out(1.5)' });
       }});
       return;
     }
-    const swapIn = () => { for(const q in products) products[q].visible = (q===shown); };
+    const swapIn = () => { setShown(); playEnter(shown); };
     if(instant || reduceMotion || !window.gsap){ swapIn(); return; }
     gsap.killTweensOf(pop.scale); gsap.killTweensOf(pop.rotation);
     gsap.to(pop.scale, { x:0.001,y:0.001,z:0.001, duration:0.22, ease:'power2.in', onComplete(){
@@ -1110,7 +1228,10 @@ async function init3D(){
 
   /* ---------- input: cursor parallax + drag-to-spin on stages ---------- */
   const pointer = { x:0, y:0 };
-  addEventListener('pointermove', e=>{ pointer.x = e.clientX/innerWidth*2-1; pointer.y = -(e.clientY/innerHeight)*2+1; }, {passive:true});
+  let pointerActive = false;
+  addEventListener('pointermove', e=>{ pointer.x = e.clientX/innerWidth*2-1; pointer.y = -(e.clientY/innerHeight)*2+1; pointerActive = e.pointerType==='mouse'; }, {passive:true});
+  const ray = new THREE.Raycaster(), pNDC = new THREE.Vector2(), zPlane = new THREE.Plane(new THREE.Vector3(0,0,1),0);
+  const hit = new THREE.Vector3(), base = new THREE.Vector3(), push = new THREE.Vector3();
   let drag = null, spinVel = 0;
   document.querySelectorAll('.stage').forEach(st=>{
     st.addEventListener('pointerdown', e=>{ drag = { x:e.clientX, id:e.pointerId, moved:false }; st.classList.add('dragging'); });
@@ -1187,8 +1308,37 @@ async function init3D(){
       shadow.position.y = damp(shadow.position.y, p.userData.bottom - 0.04, 8, dt);
       const bob = p.userData.inner.userData.bob;
       if(bob && !reduceMotion) bob.position.y += Math.sin(t*1.6)*0.0012;
-      const f = p.userData.inner.userData.flame;
-      if(f){ const k = 1 + Math.sin(t*13)*0.06 + Math.sin(t*7.3)*0.05; f.scale.y = 2.3*k; p.userData.inner.userData.glow.intensity = 1.2*k; }
+      const u = p.userData.inner.userData, f = u.flame;
+      if(f){
+        const k = 1 + Math.sin(t*13)*0.06 + Math.sin(t*7.3)*0.05, iv = Math.max(u.ignite.v, 0);
+        f.visible = iv > 0.02; f.scale.set(0.9*Math.min(iv,1.3), 2.3*k*iv, 0.9*Math.min(iv,1.3));
+        u.glow.intensity = 2.6*k*iv; u.wax.emissiveIntensity = 0.16*k*Math.min(iv,1);
+      }
+    }
+
+    /* ingredients orbit, bob, and move out of the cursor's way */
+    const ig = ingGroups[shown];
+    if(ig){
+      let local = null;
+      if(pointerActive){
+        pNDC.set(pointer.x, pointer.y); ray.setFromCamera(pNDC, camera);
+        if(ray.ray.intersectPlane(zPlane, hit)) local = pop.worldToLocal(hit);
+      }
+      const b = burst.v;
+      for(const m of ig.children){
+        const d = m.userData;
+        if(!reduceMotion) d.a += dt*d.sp;
+        base.set(Math.cos(d.a)*d.r*b, d.y*b + (reduceMotion?0:Math.sin(t*d.f+d.ph)*0.1), Math.sin(d.a)*d.r*0.65*b);
+        push.set(0,0,0);
+        if(local){
+          push.set(base.x-local.x, base.y-local.y, 0);
+          const dist = push.length();
+          if(dist < 0.85 && dist > 1e-4) push.multiplyScalar((0.85-dist)/dist*0.9); else push.set(0,0,0);
+        }
+        d.off.lerp(push, 1-Math.exp(-7*dt));
+        m.position.copy(base).add(d.off);
+        if(!reduceMotion){ m.rotation.x += dt*d.rx; m.rotation.y += dt*d.ry; }
+      }
     }
     shadow.material.opacity = 1 - tilt.position.y*1.5;
 
