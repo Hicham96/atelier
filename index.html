@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les Ateliers de Nina</title>
+<meta name="description" content="Ateliers de cosmétiques faits maison à Paris : déodorant, rouge à lèvres, gloss, crème hydratante, gel pour boucles et bougies. Petits groupes, ingrédients d'origine naturelle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --milk:#F6F1F7;
+    --milk-2:#EDE4EF;
+    --ink:#2E1A33;
+    --ink-soft:#5E4A63;
+    --rose:#E7A9BA;
+    --rose-deep:#C9718A;
+    --wax:#E9B949;
+    --leaf:#4F7A55;
+    --mauve:#7D5A86;
+    --line:rgba(46,26,51,.16);
+    --header-h:68px;
+    --radius-lg:28px;
+    --radius-sm:10px;
+    --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 12px)}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0;background:var(--milk);color:var(--ink);
+    font-family:Poppins,system-ui,sans-serif;
+    font-variation-settings:"wdth" 100;
+    font-size:clamp(1rem,.95rem + .25vw,1.125rem);line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--mauve);outline-offset:3px;border-radius:6px}
+  .wrap{width:min(1240px,100% - 2*clamp(20px,4vw,56px));margin-inline:auto}
+
+  /* ---------- 3D canvas (overlay, never catches clicks) ---------- */
+  #webgl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:5;pointer-events:none;opacity:0;transition:opacity .9s var(--ease)}
+  .gl-ready #webgl{opacity:1}
+  .no-webgl #webgl{display:none}
+
+  /* ---------- Header ---------- */
+  header.site{position:sticky;top:0;z-index:10;height:var(--header-h);
+    background:color-mix(in srgb,var(--milk) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid transparent;transition:border-color .3s}
+  header.site.scrolled{border-bottom-color:var(--line)}
+  header.site .wrap{height:100%;display:flex;align-items:center;gap:28px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+  .brand-mark{width:34px;height:34px;flex:none}
+  .brand-name{font-weight:700;font-size:1.15rem;font-variation-settings:"wdth" 80;letter-spacing:-.01em;line-height:1}
+  .brand-name small{display:block;font-weight:400;font-size:.78rem;color:var(--ink-soft);font-variation-settings:"wdth" 100;letter-spacing:0;margin-top:3px}
+  nav.main{display:flex;gap:22px}
+  nav.main a{text-decoration:none;font-size:.98rem;color:var(--ink-soft);padding:6px 0;border-bottom:2px solid transparent}
+  nav.main a:hover{color:var(--ink);border-bottom-color:var(--rose)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;
+    text-decoration:none;border:0;cursor:pointer;border-radius:999px;padding:.78em 1.35em;line-height:1.1;
+    background:var(--ink);color:var(--milk);transition:background .2s,transform .2s var(--ease)}
+  .btn:hover{background:var(--mauve)}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--milk)}
+  .btn.wax{background:var(--wax);color:var(--ink)}
+  .btn.wax:hover{background:#f3cb68}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  @media (max-width:860px){nav.main{display:none}}
+  @media (max-width:520px){.brand-name small{display:none}.brand-name{font-size:1rem;white-space:nowrap}.brand-mark{width:28px;height:28px}}
+
+  .stage{position:relative;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+  .stage.dragging{cursor:grabbing}
+  .stage-target{position:absolute;inset:0}
+  .stage .poster{position:absolute;inset:8% 14%;display:flex;align-items:center;justify-content:center;transition:opacity .6s}
+  .stage .poster svg{width:100%;height:100%;max-height:100%}
+  .gl-ready .stage .poster{opacity:0}
+  .stage-hint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:.8rem;color:var(--ink-soft);white-space:nowrap;display:flex;align-items:center;gap:6px;pointer-events:none}
+  .no-webgl .stage-hint{display:none}
+  .stage-hint svg{width:22px;height:12px}
+  .dots{display:flex;gap:3px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.25}
+  .dots i.taken{opacity:1}
+
+  /* ---------- Hero slider (from the Smoothie Slider reference) ---------- */
+  header.site.on-hero{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-color:transparent}
+  .slider{position:relative;height:100vh;height:100svh;min-height:620px;margin-top:calc(-1 * var(--header-h));overflow:hidden;
+    background:var(--slide-bg,#F1C4B0);touch-action:pan-y;user-select:none;-webkit-user-select:none;--u:1px;--fy:0px}
+  .slide{position:absolute;inset:0;overflow:hidden;visibility:hidden;z-index:0}
+  .slide.is-on{visibility:visible;z-index:2}
+  .slide.is-next{visibility:visible;z-index:1}
+  .frame{position:absolute;width:calc(1440 * var(--u));height:calc(900 * var(--u));
+    left:calc(50% - 720 * var(--u));top:calc(50% - 450 * var(--u) + var(--fy))}
+  .layer{position:absolute;inset:0;will-change:transform}
+  .word{position:absolute;left:0;right:0;text-align:center;font-weight:800;color:#fff;line-height:1;white-space:nowrap}
+  .shade{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(60,30,70,.2),transparent);filter:blur(calc(4 * var(--u)))}
+  .bit{position:absolute}
+  .bit svg{display:block;width:100%;height:auto;overflow:visible;
+    transform:translateY(calc(-7 * var(--u))) rotate(calc(var(--r) - 3deg));
+    animation:bob var(--d) ease-in-out var(--dl) infinite alternate}
+  .bit.flip{transform:scaleX(-1)}
+  @keyframes bob{to{transform:translateY(calc(7 * var(--u))) rotate(calc(var(--r) + 3deg))}}
+  .corner .bit{filter:blur(calc(9 * var(--u)))}
+
+  .slider-ui{position:absolute;inset:0;z-index:7;pointer-events:none}
+  .slider-ui a,.slider-ui button,.slider-ui .stage{pointer-events:auto}
+  .hero-anchor .stage{position:absolute;left:calc(500 * var(--u));top:calc(110 * var(--u));width:calc(440 * var(--u));height:calc(640 * var(--u))}
+  .hero-anchor .stage-target{position:absolute;inset:0}
+  .hero-anchor .poster{position:absolute;inset:10% 6%}
+  .no-webgl .hero-anchor .poster{opacity:1}
+
+  .tabs{position:absolute;left:50%;top:calc(var(--header-h) + 14px);transform:translateX(-50%);display:flex;gap:clamp(18px,3vw,46px);white-space:nowrap}
+  .tabs button{font:inherit;font-size:clamp(.88rem,.8rem + .3vw,1.05rem);font-weight:500;color:var(--ink);background:none;border:0;padding:8px 2px;cursor:pointer;opacity:.62;transition:opacity .25s}
+  .tabs button:hover,.tabs button[aria-current="true"]{opacity:1}
+  .tabs .bar{position:absolute;left:0;bottom:0;height:2px;border-radius:2px;background:var(--ink);transition:transform .6s cubic-bezier(.65,0,.35,1),width .6s cubic-bezier(.65,0,.35,1)}
+
+  .hero-copy{position:absolute;left:clamp(20px,4vw,56px);bottom:clamp(28px,5vh,52px);max-width:27rem}
+  .hero-copy h1{margin:0;font-weight:700;font-size:clamp(1.7rem,1.1rem + 1.7vw,2.7rem);line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
+  .hero-copy p{margin:12px 0 0;font-size:.98rem;color:var(--ink-soft);max-width:24rem}
+
+  .ctrls{position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(28px,5vh,52px);display:flex;gap:8px}
+  .ctrls button{width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(46,26,51,.28);background:rgba(255,255,255,.28);color:var(--ink);
+    display:grid;place-items:center;cursor:pointer;transition:background .2s,border-color .2s}
+  .ctrls button:hover{background:rgba(255,255,255,.6);border-color:var(--ink)}
+  .ctrls svg{width:22px;height:22px}
+
+  .slide-info{position:absolute;right:clamp(20px,4vw,56px);bottom:clamp(28px,5vh,52px);width:min(330px,100% - 40px);
+    background:rgba(255,255,255,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:24px;padding:18px 20px;
+    box-shadow:0 4px 16px rgba(46,26,51,.08)}
+  .slide-info .nm{font-weight:700;font-size:1.2rem;letter-spacing:-.02em;line-height:1.1}
+  .slide-info .pr{font-size:.9rem;color:var(--ink-soft);margin-top:2px}
+  .slide-info .nx{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(46,26,51,.14);font-size:.88rem}
+  .slide-info .nx b{display:block;font-weight:600}
+  .slide-info .nx .low{color:var(--rose-deep);font-weight:600}
+  .slide-info .btn{padding:.62em 1.1em;font-size:.9rem;white-space:nowrap}
+
+  .slider .stage-hint{bottom:-6px;font-size:.78rem}
+
+  /* entrance (skipped under reduced motion) */
+  .slider.intro .rise{opacity:0;translate:0 14px}
+  .rise{transition:opacity 1s cubic-bezier(.22,.8,.3,1),translate 1s cubic-bezier(.22,.8,.3,1)}
+
+  @media (max-width:820px), (orientation:portrait){
+    .tabs{left:0;right:0;transform:none;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:0 20px;gap:22px;top:calc(var(--header-h) + 4px)}
+    .tabs::-webkit-scrollbar{display:none}
+    .hero-copy{left:20px;right:170px;bottom:auto;top:calc(var(--header-h) + 58px);max-width:none}
+    .hero-copy h1{font-size:1.55rem}
+    .hero-copy p{display:none}
+    .slide-info{left:20px;right:20px;width:auto;bottom:20px}
+    .ctrls{bottom:auto;top:calc(var(--header-h) + 54px);left:auto;right:20px;transform:none}
+    .ctrls button{width:44px;height:44px}
+    .ctrls .pp{display:none}
+  }
+
+  /* ---------- Section shell ---------- */
+  section{position:relative}
+  .sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26em);gap:20px 48px;align-items:end;margin-bottom:clamp(28px,4vw,52px)}
+  h2{margin:0;font-weight:740;font-variation-settings:"wdth" 75,"opsz" 96;font-size:clamp(2.4rem,1.5rem + 3.6vw,4.8rem);line-height:.92;letter-spacing:-.03em;text-wrap:balance}
+  .sec-head p{margin:0;color:var(--ink-soft)}
+  @media (max-width:860px){.sec-head{grid-template-columns:1fr}}
+
+  /* ---------- Ateliers (configurator) ---------- */
+  #ateliers{padding-block:clamp(56px,8vw,120px)}
+  .ateliers-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(24px,4vw,64px);align-items:start}
+  .pick-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .pick-list li{border-bottom:1px solid var(--line)}
+  .pick{all:unset;box-sizing:border-box;display:grid;grid-template-columns:28px 1fr auto;gap:4px 16px;align-items:center;width:100%;padding:20px 6px;cursor:pointer}
+  .pick:focus-visible{outline:3px solid var(--mauve);outline-offset:-3px;border-radius:12px}
+  .pick .swatch{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(46,26,51,.25);transition:transform .3s var(--ease)}
+  .pick .name{font-size:clamp(1.5rem,1.1rem + 1.4vw,2.3rem);font-weight:700;font-variation-settings:"wdth" 78;line-height:1;letter-spacing:-.02em;transition:color .2s,transform .35s var(--ease)}
+  .pick .price{font-weight:600;font-size:1.05rem;text-align:right}
+  .pick .price small{display:block;font-weight:400;color:var(--ink-soft);font-size:.82rem}
+  .pick:hover .name{color:var(--mauve)}
+  .pick[aria-expanded="true"] .name{transform:translateX(6px)}
+  .pick[aria-expanded="true"] .swatch{transform:scale(1.35)}
+  .pick-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+  .pick[aria-expanded="true"] + .pick-body{grid-template-rows:1fr}
+  .pick-body > div{overflow:hidden}
+  .pick-body .inner{padding:0 6px 24px 50px;display:grid;gap:12px;max-width:40em}
+  .pick-body p{margin:0;color:var(--ink-soft)}
+  .pick-photo{width:min(100%,420px);aspect-ratio:16/10;object-fit:cover;border-radius:18px}
+  .takeaway{display:flex;gap:10px;align-items:flex-start;font-size:.95rem}
+  .takeaway svg{flex:none;width:20px;height:20px;margin-top:2px;color:var(--leaf)}
+  .pick-body .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .tag{font-size:.82rem;border-radius:999px;padding:4px 10px;background:var(--milk-2);color:var(--ink-soft)}
+  @media (prefers-reduced-motion:reduce){.pick-body{transition:none}}
+
+  .ateliers-stage{position:sticky;top:calc(var(--header-h) + 3vh);height:min(76vh,680px)}
+  .ateliers-stage .stage{position:absolute;inset:0 0 40px}
+  .ateliers-stage .halo{position:absolute;inset:6% 4% 52px;border-radius:44% 56% 50% 50% / 50% 46% 54% 50%;background:var(--halo,var(--milk-2));transition:background .6s var(--ease)}
+  .ateliers-stage .caption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:12px;font-size:.92rem;color:var(--ink-soft)}
+  .ateliers-stage .caption strong{color:var(--ink)}
+  @media (max-width:860px){
+    .ateliers-grid{grid-template-columns:1fr}
+    .ateliers-stage{order:-1;top:var(--header-h);height:36vh;min-height:230px;z-index:2;background:var(--milk);margin-inline:calc(-1 * clamp(20px,4vw,56px));padding-inline:clamp(20px,4vw,56px)}
+    .ateliers-stage .stage{inset:6px 0 34px}
+    .ateliers-stage .halo{inset:10px 16% 40px}
+    .ateliers-stage .caption{left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:8px}
+    .pick-body .inner{padding-left:6px}
+  }
+
+  /* ---------- Opaque sections that sit "above" the 3D ---------- */
+  .solid{background:var(--milk);z-index:6}
+  #promesse{background:var(--ink);color:var(--milk);z-index:6;padding-block:clamp(56px,7vw,100px)}
+  .promesse-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,72px);align-items:center}
+  .promesse-photo{width:100%;height:100%;min-height:340px;object-fit:cover;border-radius:var(--radius-lg)}
+  #promesse h2{color:var(--milk);margin-bottom:clamp(24px,3vw,40px)}
+  .promises{display:grid;grid-template-columns:1fr;gap:26px}
+  .promises > div{display:grid;grid-template-columns:42px 1fr;column-gap:18px}
+  .promises > div svg{grid-row:span 2;margin:0}
+  @media (max-width:860px){.promesse-grid{grid-template-columns:1fr}.promesse-photo{min-height:0;aspect-ratio:3/2}}
+  .promises h3{margin:0 0 8px;font-weight:700;font-variation-settings:"wdth" 80;font-size:1.5rem;line-height:1.05;color:var(--wax)}
+  .promises p{margin:0;color:color-mix(in srgb,var(--milk) 78%,transparent)}
+  .promises svg{width:42px;height:42px;margin-bottom:16px;color:var(--rose)}
+
+  /* ---------- Agenda ---------- */
+  #agenda{padding-block:clamp(56px,8vw,120px)}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .chip{font:inherit;font-size:.92rem;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--milk)}
+  .chip:hover{border-color:var(--ink)}
+  .sessions{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+  .session{display:grid;grid-template-columns:120px minmax(0,1.4fr) minmax(0,1fr) 150px auto;gap:16px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--line)}
+  .session .when{line-height:1.05}
+  .session .when b{display:block;font-size:1.7rem;font-weight:740;font-variation-settings:"wdth" 75}
+  .session .when span{font-size:.88rem;color:var(--ink-soft)}
+  .session .what{font-weight:650;font-size:1.15rem;display:flex;align-items:center;gap:10px}
+  .session .what i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+  .session .what em{font-style:normal;font-weight:400;font-size:.82rem;background:var(--wax);border-radius:999px;padding:2px 9px}
+  .session .hours{color:var(--ink-soft)}
+  .session .left{font-size:.88rem;display:grid;gap:5px}
+  .session .left.low{color:var(--rose-deep);font-weight:600}
+  .session .left .dots{color:var(--ink)}
+  .session .btn{padding:.6em 1.1em;font-size:.95rem;min-width:150px}
+  .session.full .when,.session.full .what,.session.full .hours{opacity:.5}
+  .empty{padding:28px 4px;color:var(--ink-soft)}
+  @media (max-width:860px){
+    .session{grid-template-columns:84px 1fr;gap:6px 14px}
+    .session .when{grid-row:span 3}
+    .session .btn{grid-column:2;justify-self:start;margin-top:8px;min-width:0}
+  }
+
+  /* ---------- Nina ---------- */
+  #nina{padding-block:clamp(56px,8vw,120px);background:var(--milk-2)}
+  .nina-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(28px,5vw,80px);align-items:center}
+  .portrait{aspect-ratio:4/5;border-radius:48% 52% 40% 60% / 38% 40% 60% 62%;overflow:hidden;position:relative;
+    background:radial-gradient(circle at 35% 30%,#fff 0,var(--rose) 55%,var(--rose-deep) 100%);display:flex;align-items:flex-end;justify-content:center}
+  .portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+  .nina-text p{max-width:36em;color:var(--ink-soft)}
+  .nina-text p.big{font-size:clamp(1.3rem,1rem + 1.2vw,2rem);line-height:1.25;color:var(--ink);font-weight:500;font-variation-settings:"wdth" 88;margin-top:0}
+  .sig{font-weight:700;font-variation-settings:"wdth" 75;font-size:1.6rem;color:var(--mauve);margin-top:8px}
+  @media (max-width:860px){.nina-grid{grid-template-columns:1fr}.portrait{max-width:360px}}
+
+  /* ---------- FAQ ---------- */
+  #faq{padding-block:clamp(56px,8vw,120px)}
+  .faq-grid{display:grid;grid-template-columns:.7fr 1.3fr;gap:clamp(28px,5vw,80px)}
+  details{border-bottom:1px solid var(--line)}
+  details:first-child{border-top:1px solid var(--line)}
+  summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;padding:20px 4px;font-weight:600;font-size:1.12rem}
+  summary::-webkit-details-marker{display:none}
+  summary .pm{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink);position:relative;transition:transform .3s var(--ease),background .2s}
+  summary .pm::before,summary .pm::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:1.5px;background:currentColor;transform:translate(-50%,-50%)}
+  summary .pm::after{transform:translate(-50%,-50%) rotate(90deg)}
+  details[open] summary .pm{transform:rotate(45deg);background:var(--wax)}
+  details .ans{padding:0 4px 22px;color:var(--ink-soft);max-width:40em}
+  details .ans p{margin:0 0 .6em}
+  @media (max-width:860px){.faq-grid{grid-template-columns:1fr}}
+
+  /* ---------- Booking ---------- */
+  #reserver{padding-block:clamp(56px,8vw,120px);background:var(--ink);color:var(--milk)}
+  #reserver h2{color:var(--milk)}
+  #reserver .sec-head p{color:color-mix(in srgb,var(--milk) 75%,transparent)}
+  .book{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(28px,5vw,72px);align-items:start}
+  form.booking{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .field{display:grid;gap:7px}
+  .field.full{grid-column:1 / -1}
+  .field label{font-size:.92rem;font-weight:600}
+  .field .help{font-size:.82rem;color:color-mix(in srgb,var(--milk) 65%,transparent)}
+  .field input,.field select,.field textarea{
+    font:inherit;color:var(--ink);background:var(--milk);border:2px solid transparent;border-radius:var(--radius-sm);padding:12px 14px;width:100%}
+  .field textarea{min-height:110px;resize:vertical}
+  .field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{outline:none;border-color:var(--wax)}
+  .field input[aria-invalid="true"],.field select[aria-invalid="true"]{border-color:#ff9db4}
+  .err{font-size:.85rem;color:#ffc2d0;min-height:1.2em}
+  .form-foot{grid-column:1 / -1;display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:6px}
+  .status{font-size:.95rem;color:var(--wax)}
+  .book-aside{border-radius:var(--radius-lg);background:color-mix(in srgb,var(--milk) 8%,transparent);padding:28px;display:grid;gap:18px}
+  .book-aside h3{margin:0;font-weight:700;font-variation-settings:"wdth" 80;font-size:1.4rem}
+  .book-aside p{margin:0;color:color-mix(in srgb,var(--milk) 78%,transparent);font-size:.98rem}
+  .book-aside a{color:var(--wax)}
+  @media (max-width:860px){.book{grid-template-columns:1fr}form.booking{grid-template-columns:1fr}}
+
+  footer{background:var(--ink);color:color-mix(in srgb,var(--milk) 70%,transparent);font-size:.9rem;padding-block:28px 40px;border-top:1px solid rgba(246,241,247,.12);position:relative;z-index:6}
+  footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  footer a{color:var(--milk)}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+
+<canvas id="webgl" role="img" aria-label="Produit 3D qui change selon l'atelier choisi : pot de crème, rouge à lèvres, gloss, déodorant, flacon de gel ou bougie."></canvas>
+
+<header class="site" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Les Ateliers de Nina, retour en haut">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 3c6 7 11 13 11 20a11 11 0 0 1-22 0C9 16 14 10 20 3Z" fill="#E7A9BA"/>
+        <path d="M20 14c2.6 3.2 4.6 6 4.6 9a4.6 4.6 0 0 1-9.2 0c0-3 2-5.8 4.6-9Z" fill="#2E1A33"/>
+      </svg>
+      <span class="brand-name">Les Ateliers de Nina<small>Cosmétiques faits maison, Paris</small></span>
+    </a>
+    <nav class="main" aria-label="Navigation principale">
+      <a href="#ateliers">Ateliers</a>
+      <a href="#agenda">Agenda</a>
+      <a href="#nina">Nina</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <a class="btn" href="#reserver">Réserver</a>
+  </div>
+</header>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="slider intro" id="slider" aria-roledescription="carrousel" aria-label="Les six ateliers">
+    <div id="slides"></div>
+
+    <div class="slider-ui">
+      <div class="frame hero-anchor">
+        <div class="stage" data-stage="hero">
+          <div class="stage-target"></div>
+          <div class="poster" aria-hidden="true">
+            <svg viewBox="0 0 200 200">
+              <ellipse cx="100" cy="178" rx="62" ry="8" fill="#2E1A33" opacity=".15"/>
+              <rect x="46" y="86" width="108" height="88" rx="14" fill="#fff" opacity=".55" stroke="#2E1A33" stroke-opacity=".15"/>
+              <path d="M52 108c16-14 32 6 48-4s32 6 48-4v58a10 10 0 0 1-10 10H62a10 10 0 0 1-10-10Z" fill="#E7A9BA"/>
+              <rect x="40" y="44" width="120" height="28" rx="10" fill="#E9B949" transform="rotate(-9 100 58)"/>
+            </svg>
+          </div>
+          <span class="stage-hint"><svg viewBox="0 0 22 12" aria-hidden="true"><path d="M1 6h20M5 2 1 6l4 4M17 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Fais-le tourner</span>
+        </div>
+      </div>
+
+      <div class="tabs rise" id="tabs" aria-label="Choisir un atelier"><span class="bar" id="tab-bar" aria-hidden="true"></span></div>
+
+      <div class="hero-copy rise">
+        <h1>Fabrique tes cosmétiques, au naturel.</h1>
+        <p>En petit groupe, à Paris. Tu apprends la recette, tu la fabriques et tu repars avec tes produits.</p>
+      </div>
+
+      <div class="ctrls rise">
+        <button type="button" id="prev" aria-label="Atelier précédent"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M24 14H4M12 6l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" id="pp" class="pp" aria-label="Mettre le défilement en pause" aria-pressed="false"><svg viewBox="0 0 28 28" aria-hidden="true"><path id="pp-icon" d="M10 7v14M18 7v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button type="button" id="next" aria-label="Atelier suivant"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14h20M16 6l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+
+      <aside class="slide-info rise" aria-live="polite" aria-label="Atelier affiché">
+        <div class="nm" id="si-name">Crème hydratante</div>
+        <div class="pr" id="si-price">2 h 30, 49 €</div>
+        <div class="nx"><span id="si-next"></span><button class="btn" type="button" id="si-book">Réserver</button></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= ATELIERS ================= -->
+  <section id="ateliers" aria-labelledby="ateliers-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="ateliers-title">Qu'est-ce que tu fabriques aujourd'hui ?</h2>
+        <p>Six ateliers de 1 h 30 à 2 h 30. Tout le matériel est fourni, chaque recette est expliquée pas à pas, et tu repars avec tes produits et la fiche recette.</p>
+      </div>
+
+      <div class="ateliers-grid">
+        <ul class="pick-list" id="pick-list"></ul>
+
+        <div class="ateliers-stage" aria-hidden="false">
+          <div class="halo" id="halo"></div>
+          <div class="stage" data-stage="ateliers">
+            <div class="stage-target"></div>
+          </div>
+          <div class="caption"><span>Tu repars avec : <strong id="cap-take">1 pot de 50 ml</strong></span><span id="cap-price">49 €</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROMESSE ================= -->
+  <section id="promesse" aria-labelledby="promesse-title">
+    <div class="wrap">
+      <div class="promesse-grid">
+      <img class="promesse-photo" src="images/atelier.jpg" alt="Quatre participantes en tablier mélangent leurs préparations autour d'une table d'atelier" width="612" height="405" loading="lazy">
+      <div>
+      <h2 id="promesse-title">Comment se passe un atelier</h2>
+      <div class="promises">
+        <div>
+          <svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="14" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="28" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 36c1-6 5-10 10-10s9 4 10 10M18 36c1-6 5-10 10-10s9 4 10 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <h3>8 personnes maximum</h3>
+          <p>Assez petit pour que Nina passe à chaque poste et réponde à toutes tes questions.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 5c7 8 12 14 12 21a12 12 0 0 1-24 0c0-7 5-13 12-21Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 27a6 6 0 0 0 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <h3>Des ingrédients que tu peux lire</h3>
+          <p>Beurres, huiles végétales, cires, argiles. Chaque ingrédient est présenté : à quoi il sert, où le trouver.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 42 42" aria-hidden="true"><rect x="8" y="10" width="26" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 18h14M14 24h14M14 30h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <h3>La recette pour refaire chez toi</h3>
+          <p>Une fiche avec les dosages, les variantes selon ta peau et la liste des fournisseurs.</p>
+        </div>
+      </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AGENDA ================= -->
+  <section id="agenda" class="solid" aria-labelledby="agenda-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="agenda-title">Les prochaines dates</h2>
+        <p>Les ateliers ont lieu à l'atelier, Paris 11e, à cinq minutes du métro Parmentier. Choisis une date, ta place est confirmée par email.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filtrer par atelier" id="filters"></div>
+      <ul class="sessions" id="sessions" aria-live="polite"></ul>
+    </div>
+  </section>
+
+  <!-- ================= NINA ================= -->
+  <section id="nina" aria-labelledby="nina-title">
+    <div class="wrap nina-grid">
+      <figure class="portrait" style="margin:0">
+        <img src="images/nina.jpg" alt="Portrait de Nina, qui anime les ateliers" width="900" height="1200" loading="lazy">
+      </figure>
+      <div class="nina-text">
+        <h2 id="nina-title" style="margin-bottom:24px">Bonjour, c'est Nina.</h2>
+        <p class="big">J'ai commencé par refaire mon déodorant dans ma cuisine. Aujourd'hui, je transmets ces recettes à celles et ceux qui veulent savoir ce qu'ils mettent sur leur peau.</p>
+        <p>Formée à la formulation cosmétique, j'anime ces ateliers depuis mon atelier du 11e arrondissement. Mon objectif : que tu repartes capable de refaire la recette seule, sans matériel compliqué.</p>
+        <p>J'organise aussi des ateliers privés pour les anniversaires, les EVJF et les équipes d'entreprise, chez moi ou chez vous.</p>
+        <div class="sig">Nina</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq" class="solid" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <div>
+        <h2 id="faq-title">Tes questions</h2>
+        <p style="color:var(--ink-soft);max-width:22em">Une autre question ? Écris à Nina depuis le formulaire de réservation, elle répond sous 48 h.</p>
+      </div>
+      <div>
+        <details>
+          <summary>Faut-il savoir quelque chose avant de venir ?<span class="pm" aria-hidden="true"></span></summary>
+          <div class="ans"><p>Non. Les ateliers sont pensés pour les débutantes et débutants. On commence par les bases : peser, chauffer au bain-marie, mélanger dans le bon ordre.</p></div>
+        </details>
+        <details>
+          <summary>Que dois-je apporter ?<span class="pm" aria-hidden="true"></span></summary>
+          <div class="ans"><p>Rien. Tablier, ustensiles, ingrédients et contenants sont fournis. Une boisson chaude t'attend à l'arrivée.</p></div>
+        </details>
+        <details>
+          <summary>Combien de temps se conservent les produits ?<span class="pm" aria-hidden="true"></span></summary>
+          <div class="ans"><p>Les baumes sans eau (déodorant, rouge à lèvres, gloss) se gardent 6 à 12 mois. La crème et le gel pour boucles contiennent de l'eau : on y ajoute un conservateur doux et ils se gardent environ 3 mois.</p></div>
+        </details>
+        <details>
+          <summary>Et si je ne peux plus venir ?<span class="pm" aria-hidden="true"></span></summary>
+          <div class="ans"><p>Préviens au moins 72 h avant : ta place est reportée gratuitement sur une autre date. En dessous de 72 h, tu peux offrir ta place à quelqu'un d'autre.</p></div>
+        </details>
+        <details>
+          <summary>Les enfants peuvent-ils participer ?<span class="pm" aria-hidden="true"></span></summary>
+          <div class="ans"><p>Dès 12 ans, accompagnés d'un adulte inscrit. L'atelier bougies est le plus adapté.</p></div>
+        </details>
+        <details>
+          <summary>Proposez-vous des ateliers privés ou des cartes cadeaux ?<span class="pm" aria-hidden="true"></span></summary>
+          <div class="ans"><p>Oui, à partir de 5 personnes, à l'atelier ou chez toi en Île-de-France. Les cartes cadeaux sont valables un an sur tous les ateliers. Demande-les via le formulaire ci-dessous.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RÉSERVER ================= -->
+  <section id="reserver" aria-labelledby="reserver-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="reserver-title">Réserver ta place</h2>
+        <p>Remplis ce formulaire : ta messagerie s'ouvre avec ta demande prête à envoyer. Nina confirme ta place et t'envoie le lien de paiement.</p>
+      </div>
+      <div class="book">
+        <form class="booking" id="booking" novalidate>
+          <div class="field">
+            <label for="f-name">Prénom</label>
+            <input id="f-name" name="name" autocomplete="given-name" required>
+            <span class="err" id="e-name"></span>
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required>
+            <span class="err" id="e-email"></span>
+          </div>
+          <div class="field full">
+            <label for="f-session">Atelier et date</label>
+            <select id="f-session" name="session" required></select>
+            <span class="err" id="e-session"></span>
+          </div>
+          <div class="field">
+            <label for="f-people">Nombre de places</label>
+            <select id="f-people" name="people">
+              <option>1</option><option>2</option><option>3</option><option>4</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-skin">Type de peau ou de cheveux</label>
+            <input id="f-skin" name="skin" placeholder="Facultatif">
+            <span class="help">Pour adapter ta recette.</span>
+          </div>
+          <div class="field full">
+            <label for="f-msg">Message</label>
+            <textarea id="f-msg" name="msg" placeholder="Allergie, question, atelier privé…"></textarea>
+          </div>
+          <div class="form-foot">
+            <button class="btn wax" type="submit">Envoyer ma demande</button>
+            <span class="status" id="status" role="status"></span>
+          </div>
+        </form>
+
+        <aside class="book-aside" aria-label="Infos pratiques">
+          <div>
+            <h3>L'atelier</h3>
+            <p>Paris 11e, métro Parmentier. L'adresse exacte et le code d'entrée sont envoyés avec ta confirmation.</p>
+          </div>
+          <div>
+            <h3>Paiement</h3>
+            <p>Par carte, via un lien envoyé avec ta confirmation. Ta place est bloquée 48 h en attendant.</p>
+          </div>
+          <div>
+            <h3>Contact</h3>
+            <p><a href="mailto:bonjour@ateliersdenina.fr">bonjour@ateliersdenina.fr</a><br><a href="#">Instagram</a></p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Les Ateliers de Nina, Paris</span>
+    <span><a href="#">Mentions légales</a> · <a href="#">Conditions d'annulation</a></span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+/* =========================================================
+   CONTENT
+   ========================================================= */
+const ATELIERS = [
+  { key:'deo',     name:'Déodorant',        art:'ton déodorant',       dur:'2 h',     price:39, color:'#C9A27A', halo:'#EFE2D4',
+    desc:"Un baume doux à l'huile de coco et à la marante, avec ou sans bicarbonate selon ta peau. Tu choisis ton parfum parmi cinq huiles essentielles.",
+    take:'2 sticks de 50 g', photo:'Deux sticks de déodorant maison dans des tubes en carton blanc', tags:['Débutant','Peaux sensibles'] },
+  { key:'levres',  name:'Rouge à lèvres',   art:'ton rouge à lèvres',  dur:'2 h',     price:45, color:'#A3243B', halo:'#F2D3DA',
+    desc:"Cire de candelilla, huile de ricin et pigments minéraux. Tu composes ta propre teinte, du nude au bordeaux, et tu la coules dans le tube.",
+    take:'2 tubes de ta teinte', photo:'Deux rouges à lèvres faits en atelier, un rose et un rouge brique, dans des tubes dorés', tags:['Créatif'] },
+  { key:'gloss',   name:'Gloss',            art:'ton gloss',           dur:'1 h 30',  price:35, color:'#E87A9A', halo:'#F7DCE6',
+    desc:"Un gloss brillant et non collant à l'huile de jojoba, teinté ou transparent, parfumé à la vanille ou à la framboise.",
+    take:'2 tubes de 8 ml', tags:['Le plus court','Dès 12 ans'] },
+  { key:'creme',   name:'Crème hydratante', art:'ta crème hydratante', dur:'2 h 30',  price:49, color:'#E7A9BA', halo:'#F4DDE5',
+    desc:"Ta première émulsion : aloe vera, beurre de karité et une huile choisie pour ton type de peau. On apprend à mélanger eau et huile sans que ça tranche.",
+    take:'1 pot de 50 ml', photo:'Un pot de crème hydratante maison entouré de pétales de rose', tags:['Le plus demandé'] },
+  { key:'boucles', name:'Gel pour boucles', art:'ton gel pour boucles',dur:'2 h',     price:42, color:'#B8632B', halo:'#F1DECF',
+    desc:"Le gel aux graines de lin qui définit les boucles sans les dessécher. Tu ajustes la tenue et le parfum selon tes cheveux.",
+    take:'1 flacon pompe de 250 ml', photo:'Un flacon pompe de gel aux graines de lin à côté d’une coupelle de graines', tags:['Cheveux bouclés et frisés'] },
+  { key:'bougie',  name:'Bougies',          art:'tes bougies',         dur:'2 h',     price:45, color:'#E9B949', halo:'#F6E8C4',
+    desc:"Cire de colza, mèche en coton et parfums de Grasse. Tu apprends le bon dosage pour une bougie qui brûle bien, jusqu'au bout.",
+    take:'2 bougies de 180 g', photo:'Deux bougies allumées, une blanche et une lilas, avec de la lavande', tags:['Idée cadeau'] },
+];
+const byKey = Object.fromEntries(ATELIERS.map(a=>[a.key,a]));
+
+const SESSIONS = [
+  { id:'s1', key:'creme',   date:'2026-12-05', w:'sam.', from:'14:00', to:'16:30', taken:6 },
+  { id:'s2', key:'levres',  date:'2026-12-06', w:'dim.', from:'10:30', to:'12:30', taken:3 },
+  { id:'s3', key:'deo',     date:'2026-12-09', w:'mer.', from:'19:00', to:'21:00', taken:4 },
+  { id:'s4', key:'bougie',  date:'2026-12-12', w:'sam.', from:'14:00', to:'16:00', taken:8 },
+  { id:'s5', key:'gloss',   date:'2026-12-13', w:'dim.', from:'11:00', to:'12:30', taken:2 },
+  { id:'s6', key:'bougie',  date:'2026-12-19', w:'sam.', from:'10:00', to:'12:00', taken:5, special:'Spécial Noël' },
+  { id:'s7', key:'creme',   date:'2027-01-09', w:'sam.', from:'14:00', to:'16:30', taken:1 },
+  { id:'s8', key:'boucles', date:'2027-01-10', w:'dim.', from:'10:30', to:'12:30', taken:0 },
+];
+const CAP = 8;
+const MONTHS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const fmtDate = s => { const [y,m,d]=s.date.split('-'); return {d:String(+d), m:MONTHS[+m-1]}; };
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =========================================================
+   UI: ateliers list, agenda, form
+   ========================================================= */
+const pickList = document.getElementById('pick-list');
+pickList.innerHTML = ATELIERS.map(a => `
+  <li>
+    <button class="pick" type="button" aria-expanded="false" aria-controls="pb-${a.key}" data-key="${a.key}" style="--c:${a.color}">
+      <span class="swatch" aria-hidden="true"></span>
+      <span class="name">${a.name}</span>
+      <span class="price">${a.price} €<small>${a.dur}</small></span>
+    </button>
+    <div class="pick-body" id="pb-${a.key}"><div><div class="inner">
+      ${a.photo?`<img class="pick-photo" src="images/${a.key}.jpg" alt="${a.photo}" loading="lazy">`:''}
+      <p>${a.desc}</p>
+      <div class="takeaway"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tu repars avec ${a.take}, la fiche recette et les adresses des fournisseurs.</span></div>
+      <div class="row">${a.tags.map(t=>`<span class="tag">${t}</span>`).join('')}
+        <a class="btn ghost" style="padding:.5em 1em;font-size:.9rem;margin-left:auto" href="#agenda" data-filter="${a.key}">Voir les dates</a></div>
+    </div></div></div>
+  </li>`).join('');
+
+let current = 'creme';
+const listeners = [];
+function select(key, source){
+  if(!byKey[key]) return;
+  current = key;
+  const a = byKey[key];
+  pickList.querySelectorAll('.pick').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.key===key)));
+  document.getElementById('halo').style.setProperty('--halo', a.halo);
+  document.getElementById('cap-take').textContent = a.take;
+  document.getElementById('cap-price').textContent = `${a.price} €, ${a.dur}`;
+  listeners.forEach(fn=>fn(key, source));
+}
+pickList.addEventListener('click', e=>{
+  const b = e.target.closest('.pick'); if(b){ select(b.dataset.key,'list'); }
+  const f = e.target.closest('[data-filter]'); if(f){ setFilter(f.dataset.filter); }
+});
+
+/* =========================================================
+   HERO SLIDER (structure and timing from the Smoothie Slider reference)
+   ========================================================= */
+const SVG = {
+  petal:(c='#E58FA6')=>`<svg viewBox="0 0 100 100"><path d="M50 6C76 18 94 46 83 72 74 93 40 97 23 80 6 62 18 25 50 6Z" fill="${c}"/><path d="M50 6C76 18 94 46 83 72 70 60 56 36 50 6Z" fill="#fff" opacity=".22"/><path d="M48 20C44 44 42 62 30 80" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/></svg>`,
+  shea:()=>`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="38" ry="30" fill="#8A5A3B"/><ellipse cx="50" cy="48" rx="32" ry="22" fill="#A8744F"/><ellipse cx="40" cy="40" rx="12" ry="6" fill="#fff" opacity=".25"/><path d="M50 26v-8" stroke="#5E3B25" stroke-width="4" stroke-linecap="round"/></svg>`,
+  drop:(c='#F2C14E')=>`<svg viewBox="0 0 100 100"><path d="M50 4C64 30 80 46 80 66a30 30 0 0 1-60 0C20 46 36 30 50 4Z" fill="${c}" opacity=".92"/><path d="M50 4C64 30 80 46 80 66a30 30 0 0 1-30 30C62 76 66 46 50 4Z" fill="#000" opacity=".08"/><ellipse cx="38" cy="62" rx="7" ry="12" fill="#fff" opacity=".55" transform="rotate(20 38 62)"/></svg>`,
+  leaf:(c='#7FA06A')=>`<svg viewBox="0 0 100 100"><path d="M10 90C14 44 46 12 92 8 88 52 58 86 10 90Z" fill="${c}"/><path d="M92 8C88 52 58 86 10 90 40 70 66 44 92 8Z" fill="#000" opacity=".12"/><path d="M12 88C40 60 62 36 88 12" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.4"/></svg>`,
+  coconut:()=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="40" fill="#6E4428"/><circle cx="50" cy="50" r="33" fill="#F7F1E8"/><circle cx="50" cy="50" r="33" fill="none" stroke="#E5D8C6" stroke-width="4"/><ellipse cx="40" cy="40" rx="12" ry="7" fill="#fff"/></svg>`,
+  lavender:()=>`<svg viewBox="0 0 100 100"><path d="M52 98C50 70 48 40 50 14" fill="none" stroke="#6F8A5B" stroke-width="3.4" stroke-linecap="round"/>${[14,24,34,44,54].map((y,i)=>`<ellipse cx="${44-i%2*1}" cy="${y}" rx="7" ry="5" fill="#8C6BB8" transform="rotate(-30 44 ${y})"/><ellipse cx="${57}" cy="${y+4}" rx="7" ry="5" fill="#A487CC" transform="rotate(30 57 ${y+4})"/>`).join('')}<ellipse cx="50" cy="8" rx="5" ry="6" fill="#A487CC"/></svg>`,
+  comb:()=>`<svg viewBox="0 0 100 100"><path d="M50 6l38 22v44L50 94 12 72V28Z" fill="#E9B949"/><path d="M50 6l38 22v44L50 94Z" fill="#C8922A" opacity=".45"/>${[[50,32],[34,50],[66,50],[50,68]].map(([x,y])=>`<path d="M${x} ${y-10}l9 5v10l-9 5-9-5V${y-5}Z" fill="#B7801E" opacity=".55"/>`).join('')}<path d="M24 30l20-12" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></svg>`,
+  pigment:(c='#B8344C')=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="${c}"/><path d="M92 50a42 42 0 0 1-84 0c10 22 74 22 84 0Z" fill="#000" opacity=".15"/><ellipse cx="36" cy="34" rx="14" ry="9" fill="#fff" opacity=".4" transform="rotate(-25 36 34)"/></svg>`,
+  citrus:(c='#F3A93C')=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="${c}"/><circle cx="50" cy="50" r="37" fill="#FBE6B0"/>${Array.from({length:8},(_,i)=>`<path d="M50 50L${50+33*Math.cos(i*Math.PI/4+.2)} ${50+33*Math.sin(i*Math.PI/4+.2)}A33 33 0 0 1 ${50+33*Math.cos((i+1)*Math.PI/4-.2)} ${50+33*Math.sin((i+1)*Math.PI/4-.2)}Z" fill="${c}" opacity=".75"/>`).join('')}<circle cx="50" cy="50" r="4" fill="#FBE6B0"/></svg>`,
+  vanilla:()=>`<svg viewBox="0 0 100 100"><path d="M8 84C30 60 60 34 92 14" fill="none" stroke="#3D2418" stroke-width="9" stroke-linecap="round"/><path d="M14 78C34 58 60 36 86 18" fill="none" stroke="#6B4330" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  flax:()=>`<svg viewBox="0 0 100 100">${[[30,40,-30],[58,30,20],[48,64,70],[74,60,-10]].map(([x,y,r])=>`<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="15" ry="8" fill="#8C5A2E"/><ellipse cx="${x-4}" cy="${y-3}" rx="6" ry="2.6" fill="#fff" opacity=".35"/></g>`).join('')}</svg>`,
+  cinnamon:()=>`<svg viewBox="0 0 100 100"><g transform="rotate(-35 50 50)"><rect x="10" y="38" width="80" height="24" rx="12" fill="#9A5A2F"/><rect x="10" y="38" width="80" height="9" rx="4.5" fill="#B87443"/><ellipse cx="88" cy="50" rx="7" ry="12" fill="#C98A58"/><path d="M88 42a6 8 0 1 0 2 10" fill="none" stroke="#7A4322" stroke-width="2"/></g></svg>`,
+  wax:()=>`<svg viewBox="0 0 100 100"><path d="M50 12l36 18-36 18-36-18Z" fill="#FBF3E6"/><path d="M14 30l36 18v40L14 70Z" fill="#EADBC4"/><path d="M86 30L50 48v40l36-18Z" fill="#D9C6A8"/></svg>`,
+};
+const POS = [[383,178,112],[960,232,122],[295,478,132],[1247,455,124],[968,590,112]];
+const CORNER = [[-70,250,230],[1282,40,200]];
+const SL = {
+  creme:  { bg:'#F3C3B5', word:'Crème',   bits:[['petal','#E58FA6',-10],['shea',0,12],['drop','#F2D27A',-8],['leaf','#8CB06F',25,1],['petal','#F0A7B9',30]], corner:[['shea',0,0],['petal','#E58FA6',20]] },
+  levres: { bg:'#E3909E', word:'Rouge',   bits:[['pigment','#A3243B',0],['comb',0,10],['pigment','#C9516A',0],['drop','#F2D27A',-15],['petal','#B8344C',25]], corner:[['comb',0,15],['pigment','#7E1D30',0]] },
+  gloss:  { bg:'#E7B5D6', word:'Gloss',   bits:[['drop','#F08FB0',-6],['vanilla',0,10],['pigment','#F4A6C4',0],['drop','#F2D27A',14],['petal','#E07A9E',-20]], corner:[['drop','#F08FB0',10],['vanilla',0,40]] },
+  deo:    { bg:'#BFD0A8', word:'Déo',     bits:[['coconut',0,0],['lavender',0,15],['citrus','#F0C23E',0],['drop','#F2D27A',-12],['coconut',0,-10]], corner:[['coconut',0,0],['lavender',0,30]] },
+  boucles:{ bg:'#EBC47F', word:'Boucles', bits:[['flax',0,0],['leaf','#7FA06A',-150,1],['drop','#E9A23B',8],['flax',0,40],['leaf','#93B27A',10]], corner:[['leaf','#7FA06A',20],['flax',0,0]] },
+  bougie: { bg:'#BCAEDD', word:'Bougies', bits:[['wax',0,-8],['cinnamon',0,10],['citrus','#F3A93C',0],['lavender',0,-20],['comb',0,15]], corner:[['cinnamon',0,30],['citrus','#F3A93C',0]] },
+};
+const ORDER = ATELIERS.map(a=>a.key);
+const slider = document.getElementById('slider');
+const slidesEl = document.getElementById('slides');
+const rnd = (a,b)=>(a+Math.random()*(b-a)).toFixed(2);
+const bitHTML = ([sym,col,rot,flip],[x,y,w]) =>
+  `<div class="bit${flip?' flip':''}" style="left:calc(${x} * var(--u));top:calc(${y} * var(--u));width:calc(${w} * var(--u));--r:${rot}deg;--d:${rnd(3.2,5)}s;--dl:-${rnd(0,4)}s">${SVG[sym](col||undefined)}</div>`;
+slidesEl.innerHTML = ORDER.map(k=>{ const s = SL[k]; return `
+  <div class="slide" data-k="${k}" style="background:${s.bg}" aria-hidden="true">
+    <div class="frame">
+      <div class="layer" data-l="word"><div class="word">${s.word}</div></div>
+      <div class="layer" data-l="shade">
+        <i class="shade" style="left:calc(260 * var(--u));top:calc(638 * var(--u));width:calc(170 * var(--u));height:calc(24 * var(--u))"></i>
+        <i class="shade" style="left:calc(1238 * var(--u));top:calc(627 * var(--u));width:calc(160 * var(--u));height:calc(22 * var(--u))"></i>
+        <i class="shade" style="left:calc(970 * var(--u));top:calc(749 * var(--u));width:calc(150 * var(--u));height:calc(22 * var(--u))"></i>
+      </div>
+      <div class="layer" data-l="bits">${s.bits.map((b,i)=>bitHTML(b,POS[i])).join('')}</div>
+      <div class="layer corner" data-l="corner">${s.corner.map((b,i)=>bitHTML(b,CORNER[i])).join('')}</div>
+    </div>
+  </div>`; }).join('');
+const slideEls = [...slidesEl.children];
+
+/* tabs */
+const tabsEl = document.getElementById('tabs'), bar = document.getElementById('tab-bar');
+tabsEl.insertAdjacentHTML('afterbegin', ATELIERS.map(a=>`<button type="button" data-k="${a.key}" aria-current="false">${a.name}</button>`).join(''));
+const tabBtns = [...tabsEl.querySelectorAll('button')];
+function moveBar(){ const b = tabBtns[si]; if(!b) return; bar.style.width = b.offsetWidth+'px'; bar.style.transform = `translateX(${b.offsetLeft}px)`; }
+
+/* word sizing (ink width measured on canvas, as in the reference) */
+const mctx = document.createElement('canvas').getContext('2d');
+function inkW(t){ mctx.font = '800 100px Poppins'; const m = mctx.measureText(t); return (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) || m.width; }
+let U = 1;
+function layout(){
+  const w = innerWidth, h = slider.clientHeight, mob = w <= 820 || h > w;
+  U = mob ? Math.min(w/640, (h-330)/620) : Math.min(w/1440, h/900);
+  slider.style.setProperty('--u', U+'px');
+  slider.style.setProperty('--fy', (mob ? 18 : 0)+'px');
+  const maxW = mob ? Math.min(1440, w/U)*0.92 : 1330;
+  slidesEl.querySelectorAll('.word').forEach(el=>{
+    const ink = inkW(el.textContent); let F = 445, ls = .005;
+    if(ink*F/100 > maxW){ ls = -.035; F = Math.min(445, (mob ? maxW : 1400)*100/ink); }
+    el.style.fontSize = F*U+'px'; el.style.letterSpacing = ls+'em';
+    el.style.top = (403.5 + 0.698*F/2 - 0.85*F)*U+'px';
+  });
+  moveBar();
+}
+
+/* slide info card */
+function updateUI(k){
+  const a = byKey[k];
+  tabBtns.forEach((b,i)=>b.setAttribute('aria-current', String(i===si)));
+  moveBar();
+  const cur = tabBtns[si]; if(cur && tabsEl.scrollWidth > tabsEl.clientWidth) tabsEl.scrollTo({left: cur.offsetLeft - 20, behavior: reduceMotion?'auto':'smooth'});
+  slideEls.forEach((s,i)=>s.setAttribute('aria-hidden', String(i!==si)));
+  document.getElementById('si-name').textContent = a.name;
+  document.getElementById('si-price').textContent = `${a.dur}, ${a.price} €. Tu repars avec ${a.take}.`;
+  const s = SESSIONS.find(x=>x.key===k && x.taken < CAP);
+  const nx = document.getElementById('si-next'), bk = document.getElementById('si-book');
+  if(s){ const d = fmtDate(s), left = CAP - s.taken;
+    nx.innerHTML = `<b>${s.w} ${d.d} ${d.m}, ${s.from}</b><span class="${left<=2?'low':''}">${left} place${left>1?'s':''} sur ${CAP}</span>`;
+    bk.dataset.book = s.id; bk.textContent = 'Réserver';
+  } else { nx.innerHTML = `<b>Pas de date ouverte</b><span>Nina te prévient</span>`; bk.dataset.book = ''; bk.textContent = 'Me prévenir'; }
+}
+
+/* the wipe: coverage table measured from the reference */
+const CT=[0,.031,.134,.206,.278,.34,.412,.485,.546,.583,.62,.69,.79,.85,.93,1];
+const CC=[0,.006,.012,.023,.047,.07,.105,.158,.246,.55,.825,.9,.94,.956,.975,1];
+function cover(t){ for(let i=1;i<CT.length;i++) if(t<=CT[i]){ const k=(t-CT[i-1])/(CT[i]-CT[i-1]); return CC[i-1]+(CC[i]-CC[i-1])*k*k*(3-2*k); } return 1; }
+const PAR = { word:.40, shade:.30, bits:.55, corner:.75 };
+let si = ORDER.indexOf('creme'), busy = false;
+slideEls[si].classList.add('is-on');
+window.__dir = 1;
+function go(ni, dir){
+  ni = (ni + ORDER.length) % ORDER.length;
+  if(busy || ni===si) return;
+  const A = slideEls[si], B = slideEls[ni];
+  si = ni; window.__dir = dir; updateUI(ORDER[ni]); select(ORDER[ni],'slider');
+  if(reduceMotion){ A.classList.remove('is-on'); B.classList.add('is-on'); return; }
+  busy = true; B.classList.add('is-next');
+  const fw = 1440*U, la = [...A.querySelectorAll('.layer')], lb = [...B.querySelectorAll('.layer')], t0 = performance.now();
+  (function step(now){
+    const t = Math.min((now - t0)/970, 1), c = cover(t);
+    A.style.clipPath = dir>0 ? `inset(0 ${c*100}% 0 0)` : `inset(0 0 0 ${c*100}%)`;
+    la.forEach(l=>l.style.transform = `translateX(${-dir*c*.14*fw}px)`);
+    const q = Math.min(Math.max((t-.5)/.42,0),1), k = 1-(1-q)*(1-q);
+    lb.forEach(l=>l.style.transform = `translateX(${dir*(1-k)*PAR[l.dataset.l]*fw}px)`);
+    if(t < 1) requestAnimationFrame(step);
+    else { A.classList.remove('is-on'); B.classList.remove('is-next'); B.classList.add('is-on');
+      A.style.clipPath = ''; [...la,...lb].forEach(l=>l.style.transform=''); busy = false; }
+  })(t0);
+}
+/* changes from the ateliers list below: swap without a wipe */
+listeners.push((k,src)=>{
+  if(src==='slider' || src==='init') return;
+  const ni = ORDER.indexOf(k); if(ni===si) return;
+  slideEls[si].classList.remove('is-on'); slideEls[ni].classList.add('is-on'); si = ni; window.__dir = 1; updateUI(k);
+});
+
+/* controls: tabs, arrows, keys, swipe, autoplay with pause */
+let lastUser = 0, paused = reduceMotion, heroInView = true;
+const userGo = (ni,dir)=>{ lastUser = performance.now(); go(ni,dir); };
+tabsEl.addEventListener('click', e=>{ const b = e.target.closest('button[data-k]'); if(!b) return; const ni = tabBtns.indexOf(b); userGo(ni, ni>si?1:-1); });
+document.getElementById('prev').addEventListener('click', ()=>userGo(si-1,-1));
+document.getElementById('next').addEventListener('click', ()=>userGo(si+1, 1));
+slider.addEventListener('keydown', e=>{ if(e.target.closest('input,textarea,select')) return;
+  if(e.key==='ArrowLeft'){ userGo(si-1,-1); } if(e.key==='ArrowRight'){ userGo(si+1,1); } });
+let sw = null;
+slider.addEventListener('pointerdown', e=>{ if(e.target.closest('.stage,button,a')) return; sw = {x:e.clientX, y:e.clientY}; });
+addEventListener('pointerup', e=>{ if(!sw) return; const dx = e.clientX-sw.x, dy = e.clientY-sw.y; sw = null;
+  if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) userGo(si + (dx<0?1:-1), dx<0?1:-1); });
+const pp = document.getElementById('pp'), ppIcon = document.getElementById('pp-icon');
+function setPaused(v){ paused = v; pp.setAttribute('aria-pressed', String(v));
+  pp.setAttribute('aria-label', v ? 'Relancer le défilement' : 'Mettre le défilement en pause');
+  ppIcon.setAttribute('d', v ? 'M10 7l12 7-12 7Z' : 'M10 7v14M18 7v14'); }
+pp.addEventListener('click', ()=>setPaused(!paused));
+setPaused(paused);
+new IntersectionObserver(([e])=>{ heroInView = e.isIntersecting; }, {threshold:.4}).observe(slider);
+setInterval(()=>{ if(!paused && heroInView && !document.hidden && !busy && performance.now()-lastUser > 6000) go(si+1, 1); }, 4200);
+
+/* header sits on the hero, turns solid below it */
+const headerEl = document.querySelector('header.site');
+const syncHeader = ()=> headerEl.classList.toggle('on-hero', scrollY < slider.offsetHeight - headerEl.offsetHeight - 10);
+addEventListener('scroll', syncHeader, {passive:true}); syncHeader();
+
+/* opening sequence */
+addEventListener('resize', layout);
+layout(); updateUI(ORDER[si]);
+document.fonts.ready.then(()=>{
+  layout();
+  if(reduceMotion){ slider.classList.remove('intro'); return; }
+  const fw = 1440*U;
+  slideEls[si].querySelectorAll('.layer').forEach(l=>l.animate(
+    [{transform:`translateX(${PAR[l.dataset.l]*fw}px)`},{transform:'translateX(0)'}],
+    {duration:900, easing:'cubic-bezier(.22,.8,.3,1)'}));
+  slider.querySelectorAll('.rise').forEach((el,i)=>el.style.transitionDelay = (250 + i*80)+'ms');
+  requestAnimationFrame(()=>slider.classList.remove('intro'));
+});
+setTimeout(()=>slider.classList.remove('intro'), 3000);
+
+select(current,'init');
+
+/* agenda */
+const filtersEl = document.getElementById('filters');
+const sessionsEl = document.getElementById('sessions');
+let filter = 'all';
+filtersEl.innerHTML = [`<button class="chip" type="button" data-f="all" aria-pressed="true">Tous</button>`]
+  .concat(ATELIERS.map(a=>`<button class="chip" type="button" data-f="${a.key}" aria-pressed="false">${a.name}</button>`)).join('');
+filtersEl.addEventListener('click', e=>{ const c=e.target.closest('.chip'); if(c) setFilter(c.dataset.f); });
+function setFilter(f){
+  filter = f;
+  filtersEl.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', String(c.dataset.f===f)));
+  renderSessions();
+}
+function dotsHTML(taken){ return `<span class="dots" aria-hidden="true">${Array.from({length:CAP},(_,i)=>`<i class="${i<taken?'taken':''}"></i>`).join('')}</span>`; }
+function renderSessions(){
+  const list = SESSIONS.filter(s => filter==='all' || s.key===filter);
+  if(!list.length){ sessionsEl.innerHTML = `<li class="empty">Pas encore de date pour cet atelier. Écris à Nina pour être prévenue de la prochaine.</li>`; return; }
+  sessionsEl.innerHTML = list.map(s=>{
+    const a = byKey[s.key], d = fmtDate(s), left = CAP - s.taken, full = left<=0;
+    return `<li class="session ${full?'full':''}">
+      <div class="when"><b>${d.d}</b><span>${s.w} ${d.m}</span></div>
+      <div class="what" style="--c:${a.color}"><i aria-hidden="true"></i>${a.name}${s.special?` <em>${s.special}</em>`:''}</div>
+      <div class="hours">${s.from} – ${s.to}, ${a.price} €</div>
+      <div class="left ${left<=2&&!full?'low':''}">${dotsHTML(s.taken)}${full?'Complet':`${left} place${left>1?'s':''} sur ${CAP}`}</div>
+      ${full ? `<button class="btn ghost" type="button" data-wait="${s.id}">Me prévenir</button>`
+             : `<button class="btn" type="button" data-book="${s.id}">Réserver</button>`}
+    </li>`;}).join('');
+}
+renderSessions();
+
+/* booking form */
+const fSession = document.getElementById('f-session');
+fSession.innerHTML = `<option value="">Choisis un atelier</option>` + SESSIONS.map(s=>{
+  const a = byKey[s.key], d = fmtDate(s), full = s.taken>=CAP;
+  return `<option value="${s.id}" ${full?'disabled':''}>${a.name}, ${s.w} ${d.d} ${d.m} à ${s.from}${full?' (complet)':''}</option>`;
+}).join('') + `<option value="prive">Atelier privé ou carte cadeau</option>`;
+
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-book]');
+  const w = e.target.closest('[data-wait]');
+  if(!b && !w) return;
+  if(b){ fSession.value = b.dataset.book; }
+  if(w){ fSession.value = ''; const s = SESSIONS.find(x=>x.id===w.dataset.wait);
+    document.getElementById('f-msg').value = `Prévenez-moi si une place se libère : ${byKey[s.key].name}, ${s.w} ${fmtDate(s).d} ${fmtDate(s).m}.`; }
+  document.getElementById('reserver').scrollIntoView({behavior: reduceMotion?'auto':'smooth'});
+  setTimeout(()=>document.getElementById('f-name').focus({preventScroll:true}), reduceMotion?0:700);
+});
+
+const form = document.getElementById('booking');
+form.addEventListener('submit', e=>{
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(form));
+  const errs = {
+    name: v.name.trim() ? '' : 'Indique ton prénom.',
+    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) ? '' : 'Indique un email valide, par exemple prenom@mail.fr.',
+    session: v.session ? '' : 'Choisis un atelier et une date.',
+  };
+  let first = null;
+  for(const k in errs){
+    const input = form.elements[k];
+    document.getElementById('e-'+k).textContent = errs[k];
+    input.setAttribute('aria-invalid', String(!!errs[k]));
+    input.setAttribute('aria-describedby','e-'+k);
+    if(errs[k] && !first) first = input;
+  }
+  if(first){ first.focus(); return; }
+  const s = SESSIONS.find(x=>x.id===v.session);
+  const label = s ? `${byKey[s.key].name}, ${s.w} ${fmtDate(s).d} ${fmtDate(s).m} à ${s.from}` : 'Atelier privé ou carte cadeau';
+  const body = `Bonjour Nina,\n\nJe souhaite réserver : ${label}\nNombre de places : ${v.people}\nPrénom : ${v.name}\nEmail : ${v.email}\n${v.skin?`Peau / cheveux : ${v.skin}\n`:''}${v.msg?`\n${v.msg}\n`:''}\nMerci !`;
+  window.location.href = `mailto:bonjour@ateliersdenina.fr?subject=${encodeURIComponent('Réservation : '+label)}&body=${encodeURIComponent(body)}`;
+  document.getElementById('status').textContent = 'Ta messagerie s’ouvre avec ta demande : envoie-la pour bloquer ta place. Si rien ne s’ouvre, écris à bonjour@ateliersdenina.fr.';
+});
+
+/* header border on scroll */
+const header = document.querySelector('header.site');
+addEventListener('scroll', ()=> header.classList.toggle('scrolled', scrollY>8), {passive:true});
+
+/* =========================================================
+   3D — Three.js (Field Guide: ch.4 scene, ch.5 parallax+scroll,
+   ch.7 lighting, ch.10 perf, ch.11 fallbacks)
+   ========================================================= */
+function hasWebGL(){ try{ return !!document.createElement('canvas').getContext('webgl2'); }catch{ return false; } }
+
+if(!hasWebGL()){
+  document.body.classList.add('no-webgl');
+  select('creme','init');
+} else {
+  init3D().catch(err=>{ console.error(err); document.body.classList.add('no-webgl'); select('creme','init'); });
+}
+
+async function init3D(){
+  const THREE = await import('three');
+  const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+  const { damp } = THREE.MathUtils;
+
+  const canvas = document.getElementById('webgl');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  const isSmall = () => innerWidth < 860;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isSmall()?1.5:2));
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.toneMapping = THREE.NeutralToneMapping;   // brand pinks stay true
+  renderer.toneMappingExposure = 1.05;
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.95;
+
+  const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 10);
+
+  const key = new THREE.DirectionalLight('#fff4ea', 1.6);
+  key.position.set(-3, 5, 4);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight('#f3c6d4', 0.9);
+  rim.position.set(4, 1, -3);
+  scene.add(rim);
+
+  /* ---------- materials (2–3 per object, from the brand palette) ---------- */
+  const M = {
+    glass: () => new THREE.MeshPhysicalMaterial({ color:'#ffffff', roughness:0.04, metalness:0, transparent:true, opacity:0.26,
+              clearcoat:1, clearcoatRoughness:0.04, side:THREE.DoubleSide, depthWrite:false }),
+    gold:  () => new THREE.MeshStandardMaterial({ color:'#E2B65A', metalness:1, roughness:0.28 }),
+    gloss: (c,r=0.25) => new THREE.MeshPhysicalMaterial({ color:c, roughness:r, metalness:0, clearcoat:1, clearcoatRoughness:0.08 }),
+    matte: (c,r=0.75) => new THREE.MeshStandardMaterial({ color:c, roughness:r, metalness:0 }),
+  };
+  const V = (x,y) => new THREE.Vector2(x,y);
+  const lathe = (pts, seg=72) => new THREE.LatheGeometry(pts.map(p=>V(p[0],p[1])), seg);
+  const cyl = (rt,rb,h,seg=64) => new THREE.CylinderGeometry(rt,rb,h,seg);
+  const mesh = (g,m,{x=0,y=0,z=0,rx=0,ry=0,rz=0,order=0}={}) => { const o=new THREE.Mesh(g,m); o.position.set(x,y,z); o.rotation.set(rx,ry,rz); o.renderOrder=order; return o; };
+
+  const builders = {
+    creme(){
+      const g = new THREE.Group();
+      g.add(mesh(lathe([[0,0],[0.92,0],[1,0.06],[1,0.92],[0.95,0.98],[0.95,1.06]]), M.glass(), {order:2}));
+      g.add(mesh(cyl(0.9,0.9,0.86), M.matte('#F2B9C8',0.55), {y:0.47}));
+      // whipped dollop
+      const pts=[]; for(let i=0;i<=24;i++){ const t=i/24; const r=0.86*Math.pow(1-t,0.75); const y=0.9+t*0.62+Math.sin(t*Math.PI*5)*0.025*(1-t); pts.push([Math.max(r,0.0001),y]); }
+      pts.push([0,1.55]);
+      const dollop = new THREE.LatheGeometry(pts.reverse().map(p=>V(p[0],p[1])), 72);
+      g.add(mesh(dollop, M.matte('#F6CBD6',0.5)));
+      g.add(mesh(new THREE.TorusGeometry(0.1,0.05,16,40), M.matte('#F6CBD6',0.5), {y:1.55,rx:Math.PI/2.4}));
+      // floating gold lid, tipped open
+      const lid = new THREE.Group();
+      lid.add(mesh(cyl(1.04,1.04,0.32), M.gold()));
+      lid.add(mesh(cyl(0.7,0.7,0.02), M.matte('#2E1A33',0.4), {y:0.17}));
+      lid.position.set(0.55,2.25,-0.2); lid.rotation.set(0.35,0,-0.42);
+      g.add(lid); g.userData.bob = lid;
+      return g;
+    },
+    levres(){
+      const g = new THREE.Group();
+      g.add(mesh(cyl(0.38,0.38,1.05), M.gloss('#3B2140',0.3), {y:0.525}));
+      g.add(mesh(cyl(0.4,0.4,0.12), M.gold(), {y:1.11}));
+      g.add(mesh(cyl(0.33,0.33,0.5), M.gold(), {y:1.42}));
+      const bullet = cyl(0.27,0.27,0.75,48,1);
+      const p = bullet.attributes.position;
+      for(let i=0;i<p.count;i++){ if(p.getY(i)>0){ p.setY(i, 0.375 - ((p.getX(i)+0.27)/0.54)*0.42); } }
+      bullet.computeVertexNormals();
+      g.add(mesh(bullet, M.gloss('#A3243B',0.32), {y:2.03}));
+      // cap lying beside
+      const cap = new THREE.Group();
+      cap.add(mesh(cyl(0.4,0.4,1.0), M.gloss('#3B2140',0.3)));
+      cap.add(mesh(cyl(0.41,0.41,0.06), M.gold(), {y:-0.47}));
+      cap.position.set(1.1,0.4,0.25); cap.rotation.set(0,0.4,Math.PI/2.15);
+      g.add(cap); g.userData.bob = null;
+      return g;
+    },
+    gloss(){
+      const g = new THREE.Group();
+      g.add(mesh(cyl(0.24,0.26,1.5), M.gloss('#E87A9A',0.12), {y:0.75}));
+      g.add(mesh(cyl(0.3,0.31,1.56), M.glass(), {y:0.78,order:2}));
+      g.add(mesh(new THREE.SphereGeometry(0.31,48,16,0,Math.PI*2,Math.PI/2,Math.PI/2), M.glass(), {y:0,order:2}));
+      const cap = new THREE.Group();
+      cap.add(mesh(cyl(0.3,0.3,0.95), M.gloss('#2E1A33',0.25)));
+      cap.add(mesh(cyl(0.31,0.31,0.08), M.gold(), {y:-0.44}));
+      cap.add(mesh(cyl(0.05,0.05,0.7), M.matte('#F2E8EE',0.6), {y:-0.82}));
+      cap.add(mesh(new THREE.CapsuleGeometry(0.09,0.22,8,16), M.gloss('#E87A9A',0.15), {y:-1.25}));
+      cap.position.set(0.05,2.55,0); cap.rotation.z = -0.12;
+      g.add(cap); g.userData.bob = cap;
+      return g;
+    },
+    deo(){
+      const g = new THREE.Group();
+      g.add(mesh(cyl(0.56,0.56,1.55), M.matte('#C9A27A',0.9), {y:0.775}));
+      g.add(mesh(cyl(0.565,0.565,0.62), M.matte('#E7A9BA',0.7), {y:0.8}));
+      g.add(mesh(cyl(0.5,0.5,0.32), M.matte('#F4EDE6',0.55), {y:1.66}));
+      g.add(mesh(new THREE.SphereGeometry(0.5,48,24,0,Math.PI*2,0,Math.PI/2), M.matte('#F4EDE6',0.55), {y:1.82}));
+      g.userData.bob = null;
+      return g;
+    },
+    boucles(){
+      const g = new THREE.Group();
+      g.add(mesh(lathe([[0,0],[0.7,0],[0.76,0.08],[0.76,1.3],[0.6,1.58],[0.27,1.7],[0.27,1.86]]),
+        new THREE.MeshPhysicalMaterial({ color:'#B8632B', roughness:0.08, transparent:true, opacity:0.8, clearcoat:1, clearcoatRoughness:0.05 }), {order:1}));
+      g.add(mesh(cyl(0.56,0.56,0.62), M.matte('#F6F1F7',0.6), {y:0.66}));
+      g.add(mesh(cyl(0.3,0.3,0.24), M.gloss('#2E1A33',0.3), {y:1.95}));
+      g.add(mesh(cyl(0.07,0.07,0.38), M.gloss('#2E1A33',0.3), {y:2.24}));
+      const head = new THREE.Group();
+      head.add(mesh(new THREE.BoxGeometry(0.34,0.2,0.34), M.gloss('#2E1A33',0.3)));
+      head.add(mesh(cyl(0.05,0.06,0.42,24), M.gloss('#2E1A33',0.3), {x:0.36,y:0.03,rz:Math.PI/2}));
+      head.position.y = 2.48; g.add(head); g.userData.bob = null;
+      return g;
+    },
+    bougie(){
+      const g = new THREE.Group();
+      g.add(mesh(lathe([[0,0],[0.82,0],[0.88,0.06],[0.9,1.3],[0.86,1.32]]), M.glass(), {order:2}));
+      g.add(mesh(cyl(0.8,0.8,1.0), M.matte('#F3E6CF',0.65), {y:0.52}));
+      g.add(mesh(cyl(0.02,0.02,0.22,12), M.matte('#2E1A33',0.9), {y:1.12}));
+      const flame = mesh(new THREE.SphereGeometry(0.09,24,16), new THREE.MeshBasicMaterial({ color:'#FFC35A' }), {y:1.34});
+      flame.scale.set(0.9,2.3,0.9);
+      const glow = new THREE.PointLight('#ffb347', 1.4, 3, 2); glow.position.y = 1.4;
+      g.add(flame, glow);
+      // a tag with the gold label band
+      g.add(mesh(cyl(0.905,0.905,0.2,72), M.gold(), {y:0.3}));
+      g.userData.flame = flame; g.userData.glow = glow; g.userData.bob = null;
+      return g;
+    },
+  };
+
+  /* ---------- auto-fit every model (guide ch.6) ---------- */
+  const HEIGHT = 2.3;
+  const products = {};
+  for(const k in builders){
+    const raw = builders[k]();
+    const box = new THREE.Box3().setFromObject(raw);
+    const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    raw.position.sub(c);
+    const wrap = new THREE.Group(); wrap.add(raw);
+    const s = HEIGHT / Math.max(size.y, Math.max(size.x,size.z)*1.15);
+    wrap.scale.setScalar(s);
+    wrap.userData = { inner: raw, bottom: -size.y*s/2 };
+    wrap.visible = false;
+    products[k] = wrap;
+  }
+
+  /* ---------- rig: anchor → parallax → pop → spin ---------- */
+  const rig = new THREE.Group(); scene.add(rig);
+  const tilt = new THREE.Group(); rig.add(tilt);
+  const pop = new THREE.Group(); tilt.add(pop);
+  const spin = new THREE.Group(); pop.add(spin);
+  Object.values(products).forEach(p=>spin.add(p));
+
+  // fake blob shadow (guide ch.7, "shockingly convincing")
+  const sc = document.createElement('canvas'); sc.width = sc.height = 128;
+  const sx = sc.getContext('2d'); const gr = sx.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(46,26,51,.55)'); gr.addColorStop(.55,'rgba(46,26,51,.18)'); gr.addColorStop(1,'rgba(46,26,51,0)');
+  sx.fillStyle = gr; sx.fillRect(0,0,128,128);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6), new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(sc), transparent:true, depthWrite:false }));
+  shadow.rotation.x = -Math.PI/2; shadow.scale.set(1,0.75,1);
+  rig.add(shadow);
+
+  let shown = null;
+  const slideX = { v:0 };
+  const pxToWorld = px => px * 2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.position.z / innerHeight;
+  function show(k, instant, src){
+    if(k===shown) return;
+    const prev = shown; shown = k;
+    if(src==='slider' && !reduceMotion && window.gsap && prev){
+      const W = pxToWorld(1440*U), dir = window.__dir||1;
+      gsap.killTweensOf(slideX); gsap.killTweensOf(pop.scale);
+      gsap.to(slideX, { v:-dir*.14*W, duration:.42, ease:'power2.in' });
+      gsap.to(pop.scale, { x:.001,y:.001,z:.001, duration:.42, ease:'power2.in', onComplete(){
+        for(const q in products) products[q].visible = (q===shown);
+        slideX.v = dir*.15*W;
+        gsap.to(slideX, { v:0, duration:.75, ease:'power3.out' });
+        gsap.to(pop.scale, { x:1,y:1,z:1, duration:.8, ease:'back.out(1.5)' });
+      }});
+      return;
+    }
+    const swapIn = () => { for(const q in products) products[q].visible = (q===shown); };
+    if(instant || reduceMotion || !window.gsap){ swapIn(); return; }
+    gsap.killTweensOf(pop.scale); gsap.killTweensOf(pop.rotation);
+    gsap.to(pop.scale, { x:0.001,y:0.001,z:0.001, duration:0.22, ease:'power2.in', onComplete(){
+      swapIn();
+      gsap.fromTo(pop.rotation, { y:-1.2 }, { y:0, duration:0.9, ease:'power3.out' });
+      gsap.to(pop.scale, { x:1,y:1,z:1, duration:0.7, ease:'back.out(1.7)' });
+    }});
+  }
+  listeners.push((k,src)=>show(k,false,src));
+  select(current,'init'); show(current,true);
+
+  /* ---------- input: cursor parallax + drag-to-spin on stages ---------- */
+  const pointer = { x:0, y:0 };
+  addEventListener('pointermove', e=>{ pointer.x = e.clientX/innerWidth*2-1; pointer.y = -(e.clientY/innerHeight)*2+1; }, {passive:true});
+  let drag = null, spinVel = 0;
+  document.querySelectorAll('.stage').forEach(st=>{
+    st.addEventListener('pointerdown', e=>{ drag = { x:e.clientX, id:e.pointerId, moved:false }; st.classList.add('dragging'); });
+    st.addEventListener('pointermove', e=>{
+      if(!drag || drag.id!==e.pointerId) return;
+      const dx = e.clientX - drag.x; drag.x = e.clientX;
+      if(Math.abs(dx)>1 && !drag.moved){ drag.moved=true; try{ st.setPointerCapture(e.pointerId);}catch{} }
+      spin.rotation.y += dx*0.012; spinVel = dx*0.6;
+    });
+    const end = ()=>{ drag=null; st.classList.remove('dragging'); };
+    st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+    st.addEventListener('lostpointercapture', end);
+  });
+
+  /* ---------- anchors: the object lives inside whichever stage is active ---------- */
+  const heroT = document.querySelector('[data-stage="hero"] .stage-target');
+  const atT   = document.querySelector('[data-stage="ateliers"] .stage-target');
+  const target = { x:0, y:0, s:1 };
+  function measure(){
+    const atR = atT.getBoundingClientRect();
+    const onHero = !(atR.top < innerHeight*0.62);
+    const r = onHero ? heroT.getBoundingClientRect() : atR;
+    const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * camera.position.z;
+    const halfW = halfH * camera.aspect;
+    target.x = ((r.left + r.width/2)/innerWidth*2-1) * halfW;
+    target.y = -((r.top + r.height/2)/innerHeight*2-1) * halfH;
+    const fit = Math.min(r.height/innerHeight*2*halfH, r.width/innerWidth*2*halfW*1.25);
+    target.s = Math.max(fit / (HEIGHT*(onHero ? 1.3 : 1.75)), 0.15);
+  }
+  measure();
+  rig.position.set(target.x, target.y, 0); rig.scale.setScalar(target.s);
+  let baseX = target.x;
+
+  /* ---------- scroll: GSAP twirl between scenes + fade out (guide ch.5 D) ---------- */
+  const scrollFx = { twirl:0, fade:1 };
+  if(window.gsap && window.ScrollTrigger){
+    gsap.registerPlugin(ScrollTrigger);
+    if(!reduceMotion){
+      gsap.to(scrollFx, { twirl:1, ease:'none', scrollTrigger:{ trigger:'#ateliers', start:'top bottom', end:'top 25%', scrub:1 } });
+    }
+    gsap.to(scrollFx, { fade:0, ease:'none', scrollTrigger:{ trigger:'#promesse', start:'top 70%', end:'top 15%', scrub:true } });
+  }
+
+  addEventListener('resize', ()=>{
+    camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(devicePixelRatio, isSmall()?1.5:2));
+    renderer.setSize(innerWidth, innerHeight, false);
+  });
+
+  /* ---------- the loop ---------- */
+  const clock = new THREE.Clock();
+  let first = true;
+  function tick(){
+    const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
+    measure();
+    baseX = damp(baseX, target.x, 7, dt); rig.position.x = baseX + slideX.v;
+    rig.position.y = damp(rig.position.y, target.y, 7, dt);
+    const s = damp(rig.scale.x, target.s, 6, dt); rig.scale.setScalar(s);
+
+    if(!reduceMotion){
+      tilt.rotation.y = damp(tilt.rotation.y, pointer.x*0.38, 4, dt);
+      tilt.rotation.x = damp(tilt.rotation.x, -pointer.y*0.18 + 0.12, 4, dt);
+      tilt.position.y = Math.sin(t*1.1)*0.07;
+      if(!drag){ spinVel = damp(spinVel, 0, 3, dt); spin.rotation.y += dt*(0.32 + spinVel); }
+    } else {
+      tilt.rotation.x = 0.12;
+      if(!drag){ spinVel = damp(spinVel,0,6,dt); spin.rotation.y += dt*spinVel; }
+    }
+    rig.rotation.y = scrollFx.twirl * Math.PI*2;
+    rig.rotation.z = Math.sin(scrollFx.twirl*Math.PI)*0.18;
+
+    const p = products[shown];
+    if(p){
+      shadow.position.y = damp(shadow.position.y, p.userData.bottom - 0.04, 8, dt);
+      const bob = p.userData.inner.userData.bob;
+      if(bob && !reduceMotion) bob.position.y += Math.sin(t*1.6)*0.0012;
+      const f = p.userData.inner.userData.flame;
+      if(f){ const k = 1 + Math.sin(t*13)*0.06 + Math.sin(t*7.3)*0.05; f.scale.y = 2.3*k; p.userData.inner.userData.glow.intensity = 1.2*k; }
+    }
+    shadow.material.opacity = 1 - tilt.position.y*1.5;
+
+    canvas.style.opacity = first ? '' : String(scrollFx.fade);
+    renderer.render(scene, camera);
+    if(first){ first=false; document.body.classList.add('gl-ready'); }
+  }
+
+  // stop rendering once the 3D zone is off-screen (guide ch.10)
+  let running = false;
+  const zone = [document.querySelector('#slider'), document.getElementById('ateliers')];
+  const vis = new Map();
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(e=>vis.set(e.target, e.isIntersecting));
+    const on = [...vis.values()].some(Boolean);
+    if(on!==running){ running=on; renderer.setAnimationLoop(on?tick:null); if(on) clock.getDelta(); }
+  });
+  zone.forEach(z=>io.observe(z));
+  renderer.setAnimationLoop(tick); running = true;
+}
+</script>
+</body>
+</html>
