@@ -384,6 +384,140 @@
   .book-aside a{color:var(--wax)}
   @media (max-width:860px){.book{grid-template-columns:1fr}form.booking{grid-template-columns:1fr}}
 
+  /* ---------- Booking teaser ---------- */
+  .book-cta{display:grid;gap:26px;align-content:start}
+  .book-how{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .book-how li{display:flex;align-items:center;gap:16px;font-size:1.08rem;font-weight:500}
+  .book-how b{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--milk) 10%,transparent);color:var(--wax);font-size:1.05rem;border:1.5px solid color-mix(in srgb,var(--wax) 55%,transparent)}
+  .book-cta .btn.big{justify-self:start;font-size:1.12rem;padding:1em 1.8em;box-shadow:0 10px 30px -8px rgba(233,185,73,.55);animation:ctaPulse 2.6s var(--ease) infinite}
+  @keyframes ctaPulse{50%{box-shadow:0 10px 44px -4px rgba(233,185,73,.8)}}
+
+  /* ---------- Booking pop-up ---------- */
+  html.bk-lock{overflow:hidden}
+  .bk [hidden]{display:none!important}
+  .bk{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
+  .bk[hidden]{display:none}
+  .bk-scrim{position:absolute;inset:0;background:rgba(30,14,36,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;transition:opacity .35s}
+  .bk.open .bk-scrim{opacity:1}
+  .bk-card{position:relative;width:min(560px,100%);max-height:min(780px,calc(100dvh - 40px));display:flex;flex-direction:column;overflow:hidden;
+    background:var(--milk);color:var(--ink);border-radius:32px;box-shadow:0 40px 90px -20px rgba(30,14,36,.55);
+    opacity:0;transform:translateY(46px) scale(.9);transition:transform .6s cubic-bezier(.2,1.3,.35,1),opacity .3s}
+  .bk.open .bk-card{opacity:1;transform:none}
+  .bk.closing .bk-card{transition:transform .28s ease-in,opacity .25s ease-in;transform:translateY(30px) scale(.95);opacity:0}
+  .bk-blob{position:absolute;border-radius:50%;pointer-events:none;z-index:0;animation:bkDrift 9s ease-in-out infinite alternate}
+  .bk-blob.b1{width:300px;height:300px;top:-140px;right:-90px;background:radial-gradient(closest-side,rgba(231,169,186,.75),transparent)}
+  .bk-blob.b2{width:240px;height:240px;bottom:-120px;left:-80px;background:radial-gradient(closest-side,rgba(233,185,73,.45),transparent);animation-duration:11s}
+  .bk-blob.b3{width:160px;height:160px;top:40%;left:55%;background:radial-gradient(closest-side,rgba(125,90,134,.22),transparent);animation-duration:13s}
+  @keyframes bkDrift{to{transform:translate(-30px,26px) scale(1.12)}}
+  .bk-top{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:18px 18px 0 22px}
+  .bk-ic{width:42px;height:42px;flex:none;border-radius:50%;border:0;background:rgba(46,26,51,.07);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .2s,opacity .2s}
+  .bk-ic:hover{background:rgba(46,26,51,.13)}
+  .bk-ic:active{transform:scale(.92)}
+  .bk-ic[data-bk-back].off{opacity:0;pointer-events:none}
+  .bk-prog{flex:1;display:flex;gap:6px}
+  .bk-prog i{flex:1;height:6px;border-radius:6px;background:rgba(46,26,51,.1);overflow:hidden;position:relative}
+  .bk-prog i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--rose-deep),var(--wax));transform:scaleX(0);transform-origin:left;transition:transform .55s var(--ease)}
+  .bk-prog i.on::after{transform:scaleX(1)}
+  .bk-body{position:relative;z-index:1;flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:14px 24px 26px}
+  .bk-pane{display:none}
+  .bk-pane.on{display:block;animation:bkIn .5s var(--ease) both}
+  .bk-body.back .bk-pane.on{animation-name:bkInBack}
+  @keyframes bkIn{from{opacity:0;transform:translateX(34px)}}
+  @keyframes bkInBack{from{opacity:0;transform:translateX(-34px)}}
+  .bk-eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--rose-deep);margin:4px 0 6px}
+  .bk h2{font-size:clamp(1.6rem,4.6vw,2.1rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 8px;color:var(--ink)}
+  .bk-lead{margin:0 0 18px;color:var(--ink-soft);font-size:.98rem}
+  .bk-ses{display:grid;gap:10px}
+  .bk-s{position:relative;display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.65);
+    border:2px solid transparent;cursor:pointer;transition:transform .25s var(--ease),border-color .2s,background .2s,box-shadow .25s;
+    animation:bkPop .5s var(--ease) calc(var(--i,0) * 55ms) both}
+  @keyframes bkPop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+  .bk-s:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(46,26,51,.45);background:#fff}
+  .bk-s input{position:absolute;opacity:0;pointer-events:none}
+  .bk-s:has(input:checked){border-color:var(--ink);background:#fff;box-shadow:0 12px 30px -16px rgba(46,26,51,.6)}
+  .bk-s:has(input:focus-visible){outline:3px solid var(--wax);outline-offset:2px}
+  .bk-day{width:52px;height:56px;border-radius:16px;display:grid;place-content:center;text-align:center;color:#fff;line-height:1}
+  .bk-day b{font-size:1.35rem;font-weight:800}
+  .bk-day span{font-size:.68rem;font-weight:600;opacity:.9;text-transform:uppercase;margin-top:3px}
+  .bk-s .nm,.bk-s .mt{display:block}
+  .bk-s .nm{font-weight:700;font-size:1.02rem;line-height:1.15}
+  .bk-s .mt{font-size:.86rem;color:var(--ink-soft);margin-top:2px}
+  .bk-s .pr{font-weight:800;font-size:1.05rem;text-align:right}
+  .bk-tag{display:inline-block;font-size:.72rem;font-weight:700;padding:.2em .6em;border-radius:99px;margin-top:5px}
+  .bk-tag.ok{background:rgba(79,122,85,.14);color:var(--leaf)}
+  .bk-tag.low{background:rgba(233,185,73,.22);color:#8a6410}
+  .bk-tag.wait{background:rgba(201,113,138,.16);color:var(--rose-deep)}
+  .bk-s.gift .bk-day{background:linear-gradient(135deg,var(--mauve),var(--rose-deep))}
+  .bk-empty{padding:18px;border-radius:20px;background:rgba(255,255,255,.6);color:var(--ink-soft);margin-bottom:10px}
+  .bk .err{color:#b3264a;font-size:.88rem;min-height:1.3em;display:block;margin-top:8px}
+  .bk-recap{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.7);margin-bottom:18px;animation:bkPop .5s var(--ease) both}
+  .bk-recap .bk-day{width:44px;height:48px;border-radius:13px}
+  .bk-recap .bk-day b{font-size:1.1rem}
+  .bk-recap .nm{font-weight:700}
+  .bk-recap .mt{font-size:.85rem;color:var(--ink-soft)}
+  .bk-g{display:grid;justify-items:center;gap:14px;padding:22px 10px;border-radius:24px;background:rgba(255,255,255,.6);text-align:center}
+  .bk-g .why{display:grid;gap:8px;text-align:left;font-size:.9rem;color:var(--ink-soft);margin:0;padding:0;list-style:none}
+  .bk-g .why li{display:flex;gap:10px;align-items:flex-start}
+  .bk-g .why li::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+  #bk-gbtn{min-height:44px;display:grid;place-items:center}
+  .bk-gload{width:28px;height:28px;border-radius:50%;border:3px solid rgba(46,26,51,.15);border-top-color:var(--ink);animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .bk-user{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;border-radius:99px;background:#fff;box-shadow:0 8px 24px -14px rgba(46,26,51,.5);animation:bkPop .5s var(--ease) both;max-width:100%}
+  .bk-user img,.bk-user .av{width:42px;height:42px;border-radius:50%;flex:none;object-fit:cover;background:var(--rose);display:grid;place-items:center;font-weight:800;color:#fff}
+  .bk-user .nm{font-weight:700;line-height:1.15;text-align:left}
+  .bk-user .em{font-size:.84rem;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+  .bk-user .ver{color:var(--leaf);font-size:.75rem;font-weight:700}
+  .bk-link{border:0;background:none;font:inherit;font-size:.85rem;color:var(--mauve);text-decoration:underline;cursor:pointer;padding:4px}
+  .bk .field{display:grid;gap:7px;margin-bottom:14px}
+  .bk .field label,.bk .lbl{font-size:.92rem;font-weight:600}
+  .bk .field input,.bk .field textarea{font:inherit;color:var(--ink);background:#fff;border:2px solid rgba(46,26,51,.12);border-radius:14px;padding:12px 14px;width:100%;transition:border-color .2s,box-shadow .2s}
+  .bk .field textarea{min-height:84px;resize:vertical}
+  .bk .field input:focus-visible,.bk .field textarea:focus-visible{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px rgba(233,185,73,.35)}
+  .bk .field input[aria-invalid="true"]{border-color:#d0466a}
+  .bk .help{font-size:.82rem;color:var(--ink-soft)}
+  .bk-row{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start}
+  .bk-step{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid rgba(46,26,51,.12);border-radius:99px;padding:4px}
+  .bk-step button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(46,26,51,.07);font:inherit;font-size:1.2rem;font-weight:700;color:var(--ink);cursor:pointer;transition:transform .15s,background .2s}
+  .bk-step button:active{transform:scale(.88)}
+  .bk-step button:disabled{opacity:.35;cursor:default}
+  .bk-step output{min-width:34px;text-align:center;font-weight:800;font-size:1.15rem;display:inline-block}
+  .bk-step output.bump{animation:bump .3s var(--ease)}
+  @keyframes bump{40%{transform:scale(1.35)}}
+  .bk-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}
+  .bk-foot .btn{flex:1;min-width:200px;padding:1em 1.4em;font-size:1.02rem}
+  .bk-total{font-size:.92rem;color:var(--ink-soft)}
+  .bk-total b{color:var(--ink);font-size:1.15rem}
+  .bk .btn[disabled]{opacity:.6;cursor:progress}
+  .bk .btn .dots{display:inline-flex;gap:4px}
+  .bk .btn .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:dot 1s infinite}
+  .bk .btn .dots i:nth-child(2){animation-delay:.15s}.bk .btn .dots i:nth-child(3){animation-delay:.3s}
+  @keyframes dot{50%{transform:translateY(-5px);opacity:.4}}
+  .bk-done{text-align:center;padding-top:10px}
+  .bk-check{width:104px;height:104px;margin:6px auto 14px;display:block}
+  .bk-check circle{fill:var(--leaf);transform-origin:center;animation:bkCircle .55s cubic-bezier(.2,1.4,.4,1) both}
+  .bk-check.wait circle{fill:var(--rose-deep)}
+  .bk-check path{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:bkDraw .45s .35s var(--ease) forwards}
+  @keyframes bkCircle{from{transform:scale(0)}}
+  @keyframes bkDraw{to{stroke-dashoffset:0}}
+  .bk-done p{color:var(--ink-soft);max-width:28em;margin:0 auto 20px}
+  .bk-conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+  .bk-conf i{position:absolute;top:38%;left:50%;width:9px;height:14px;border-radius:3px}
+  @media (max-width:640px){
+    .bk{place-items:end center;padding:0}
+    .bk-card{width:100%;max-height:94dvh;border-radius:28px 28px 0 0;transform:translateY(100%);transition:transform .5s cubic-bezier(.2,1.05,.3,1),opacity .2s}
+    .bk.closing .bk-card{transform:translateY(100%);opacity:1}
+    .bk-card::before{content:"";position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:5px;background:rgba(46,26,51,.18);z-index:2}
+    .bk-top{padding-top:22px}
+    .bk-body{padding:12px 18px calc(22px + env(safe-area-inset-bottom))}
+    .bk-s{grid-template-columns:46px 1fr auto;gap:12px;padding:10px 12px}
+    .bk-day{width:46px;height:50px}
+    .bk-row{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .bk-card,.bk-scrim{transition:opacity .2s!important;transform:none!important}
+    .bk-pane.on,.bk-s,.bk-recap,.bk-user,.bk-blob,.book-cta .btn.big{animation:none!important}
+  }
+
   footer{background:var(--ink);color:color-mix(in srgb,var(--milk) 70%,transparent);font-size:.9rem;padding-block:28px 40px;border-top:1px solid rgba(246,241,247,.12);position:relative;z-index:6}
   footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   footer a{color:var(--milk)}
@@ -411,7 +545,7 @@
       <a href="#nina">Nina</a>
       <a href="#faq">Questions</a>
     </nav>
-    <a class="btn" href="#reserver">Réserver</a>
+    <a class="btn" href="#reserver" data-book="">Réserver</a>
   </div>
 </header>
 
@@ -591,45 +725,17 @@
     <div class="wrap">
       <div class="sec-head">
         <h2 id="reserver-title">Réserver ta place</h2>
-        <p>Remplis ce formulaire : ta messagerie s'ouvre avec ta demande prête à envoyer. Nina confirme ta place et t'envoie le lien de paiement.</p>
+        <p>Ça prend trente secondes. Nina confirme ta place et t'envoie le lien de paiement.</p>
       </div>
       <div class="book">
-        <form class="booking" id="booking" novalidate>
-          <div class="field">
-            <label for="f-name">Prénom</label>
-            <input id="f-name" name="name" autocomplete="given-name" required>
-            <span class="err" id="e-name"></span>
-          </div>
-          <div class="field">
-            <label for="f-email">Email</label>
-            <input id="f-email" name="email" type="email" autocomplete="email" required>
-            <span class="err" id="e-email"></span>
-          </div>
-          <div class="field full">
-            <label for="f-session">Atelier et date</label>
-            <select id="f-session" name="session" required></select>
-            <span class="err" id="e-session"></span>
-          </div>
-          <div class="field">
-            <label for="f-people">Nombre de places</label>
-            <select id="f-people" name="people">
-              <option>1</option><option>2</option><option>3</option><option>4</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-skin">Type de peau ou de cheveux</label>
-            <input id="f-skin" name="skin" placeholder="Facultatif">
-            <span class="help">Pour adapter ta recette.</span>
-          </div>
-          <div class="field full">
-            <label for="f-msg">Message</label>
-            <textarea id="f-msg" name="msg" placeholder="Allergie, question, atelier privé…"></textarea>
-          </div>
-          <div class="form-foot">
-            <button class="btn wax" type="submit">Envoyer ma demande</button>
-            <span class="status" id="status" role="status"></span>
-          </div>
-        </form>
+        <div class="book-cta">
+          <ol class="book-how">
+            <li><b>1</b>Choisis ton atelier et ta date</li>
+            <li><b>2</b>Connecte-toi avec Google, en un clic</li>
+            <li><b>3</b>Nina confirme ta place par email</li>
+          </ol>
+          <button class="btn wax big" type="button" data-book="">Réserver ma place</button>
+        </div>
 
         <aside class="book-aside" aria-label="Infos pratiques">
           <div>
@@ -649,6 +755,73 @@
     </div>
   </section>
 </main>
+<div class="bk" id="bk" hidden>
+  <div class="bk-scrim" data-bk-close></div>
+  <div class="bk-card" role="dialog" aria-modal="true" aria-labelledby="bk-h">
+    <span class="bk-blob b1"></span><span class="bk-blob b2"></span><span class="bk-blob b3"></span>
+    <div class="bk-conf" id="bk-conf"></div>
+    <div class="bk-top">
+      <button class="bk-ic off" type="button" data-bk-back aria-label="Étape précédente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="bk-prog" aria-hidden="true"><i></i><i></i><i></i></div>
+      <button class="bk-ic" type="button" data-bk-close aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <form class="bk-body" id="bk-form" novalidate>
+      <section class="bk-pane" data-step="1">
+        <p class="bk-eyebrow">Étape 1 sur 3</p>
+        <h2 id="bk-h">Choisis ton atelier</h2>
+        <p class="bk-lead">Petit groupe, tout le matériel fourni. Tu repars avec tes créations.</p>
+        <div class="bk-ses" id="bk-ses" role="radiogroup" aria-label="Ateliers et dates"></div>
+        <span class="err" id="bk-e1" role="alert"></span>
+      </section>
+      <section class="bk-pane" data-step="2">
+        <p class="bk-eyebrow">Étape 2 sur 3</p>
+        <h2 tabindex="-1">Connecte-toi</h2>
+        <div class="bk-recap" data-recap></div>
+        <div class="bk-g">
+          <div id="bk-gbtn"><span class="bk-gload" aria-label="Chargement"></span></div>
+          <div class="bk-user" id="bk-user" hidden></div>
+          <button class="btn" type="button" id="bk-cont" hidden>Continuer</button>
+          <button class="bk-link" type="button" id="bk-switch" hidden>Utiliser un autre compte</button>
+          <div id="bk-manual" hidden style="width:100%;text-align:left">
+            <div class="field"><label for="bk-mname">Prénom</label><input id="bk-mname" autocomplete="given-name"></div>
+            <div class="field"><label for="bk-memail">Email</label><input id="bk-memail" type="email" autocomplete="email" inputmode="email"></div>
+            <button class="btn" type="button" id="bk-mnext" style="width:100%">Continuer</button>
+          </div>
+          <ul class="why" id="bk-why">
+            <li>Ta réservation est liée à ton vrai email : pas de faute de frappe, pas de fausse réservation.</li>
+            <li>Tu reçois ta confirmation au bon endroit.</li>
+            <li>Nina ne reçoit que ton prénom et ton email, rien d'autre.</li>
+          </ul>
+        </div>
+        <span class="err" id="bk-e2" role="alert"></span>
+      </section>
+      <section class="bk-pane" data-step="3">
+        <p class="bk-eyebrow">Étape 3 sur 3</p>
+        <h2 tabindex="-1">Derniers détails</h2>
+        <div class="bk-recap" data-recap></div>
+        <div class="bk-row">
+          <div class="field"><span class="lbl" id="bk-pl">Places</span>
+            <div class="bk-step" role="group" aria-labelledby="bk-pl"><button type="button" data-bk-n="-1" aria-label="Une place de moins">−</button><output id="bk-people" aria-live="polite">1</output><button type="button" data-bk-n="1" aria-label="Une place de plus">+</button></div>
+          </div>
+          <div class="field"><label for="bk-name">Prénom</label><input id="bk-name" autocomplete="given-name" maxlength="80"></div>
+        </div>
+        <div class="field"><label for="bk-skin">Type de peau ou de cheveux</label><input id="bk-skin" maxlength="120" placeholder="Facultatif, pour adapter ta recette"></div>
+        <div class="field"><label for="bk-msg">Un mot pour Nina</label><textarea id="bk-msg" maxlength="1000" placeholder="Allergie, question… (facultatif)"></textarea></div>
+        <div class="bk-foot">
+          <span class="bk-total" id="bk-total"></span>
+          <button class="btn wax" type="submit" id="bk-send">Envoyer ma demande</button>
+        </div>
+        <span class="err" id="bk-e3" role="alert"></span>
+      </section>
+      <section class="bk-pane bk-done" data-step="4">
+        <svg class="bk-check" id="bk-check" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="50"/><path d="M32 54l13 13 27-29"/></svg>
+        <h2 tabindex="-1" id="bk-dh">C'est noté !</h2>
+        <p id="bk-dp"></p>
+        <button class="btn" type="button" data-bk-close>Fermer</button>
+      </section>
+    </form>
+  </div>
+</div>
 
 <footer>
   <div class="wrap">
@@ -936,16 +1109,251 @@ function renderSessions(){
              : `<button class="btn" type="button" data-book="${s.id}">Réserver</button>`}
     </li>`;}).join('');
 }
-/* booking form */
-const fSession = document.getElementById('f-session');
-function fillSelect(){
-  const keep = fSession.value;
-  fSession.innerHTML = `<option value="">Choisis un atelier</option>` + SESSIONS.map(s=>{
-    const a = byKey[s.key], d = fmtDate(s), full = s.taken>=s.cap;
-    return `<option value="${s.id}">${a.name}, ${s.w} ${d.d} ${d.m} à ${esc(s.from)}${full?' (liste d’attente)':''}</option>`;
-  }).join('') + `<option value="prive">Atelier privé ou carte cadeau</option>`;
-  fSession.value = keep;
+/* =========================================================
+   Booking pop-up (3 steps) with Google sign-in
+   ========================================================= */
+const $b = id => document.getElementById(id);
+const bk = $b('bk'), bkForm = $b('bk-form'), bkSes = $b('bk-ses');
+const MAIL = 'bonjour@ateliersdenina.fr';
+let bkStep = 1, bkSel = '', bkPeople = 1, bkLastFocus = null, bkFromPointer = 0;
+let gClientId, gCred = null, gUser = null, gisLoaded = null;
+const bkConfig = fetch('/api/config').then(r=>r.json()).then(j=>{ gClientId = j.googleClientId || null; }).catch(()=>{ gClientId = null; });
+
+function jwtPayload(t){
+  try{ const p = t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+       return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(p), c=>c.charCodeAt(0)))); }catch(e){ return null; }
 }
+function setCred(t){
+  const u = t && jwtPayload(t);
+  if(u && u.exp*1000 > Date.now() + 60e3){ gCred = t; gUser = u; try{ sessionStorage.setItem('nina_g', t); }catch(e){} }
+  else { gCred = null; gUser = null; try{ sessionStorage.removeItem('nina_g'); }catch(e){} }
+}
+try{ setCred(sessionStorage.getItem('nina_g')); }catch(e){}
+const signedIn = () => !!gCred && gUser.exp*1000 > Date.now() + 60e3;
+
+const selSession = () => SESSIONS.find(x=>x.id===bkSel);
+function dayBadge(sx){
+  const a = byKey[sx.key], d = fmtDate(sx);
+  return `<span class="bk-day" style="background:${a.color}"><b>${d.d}</b><span>${d.m}</span></span>`;
+}
+function renderBkSessions(){
+  if(!bkSes) return;
+  const list = SESSIONS.map((sx,i)=>{
+    const a = byKey[sx.key], left = sx.cap - sx.taken, price = sx.price ?? a.price;
+    const tag = left<=0 ? '<span class="bk-tag wait">Complet · liste d’attente</span>'
+      : left<=2 ? `<span class="bk-tag low">Plus que ${left} place${left>1?'s':''}</span>`
+      : `<span class="bk-tag ok">${left} places libres</span>`;
+    return `<label class="bk-s" style="--i:${i}"><input type="radio" name="bk-s" value="${sx.id}"${sx.id===bkSel?' checked':''}>
+      ${dayBadge(sx)}<span><span class="nm">${a.name}${sx.special?` · ${esc(sx.special)}`:''}</span><span class="mt">${sx.w} · ${esc(sx.from)} – ${esc(sx.to)} · ${a.dur}</span>${tag}</span>
+      <span class="pr">${price} €</span></label>`;
+  }).join('');
+  const empty = SESSIONS.length ? '' : `<div class="bk-empty">${agendaError ? 'Les dates n’ont pas pu se charger. Réessaie dans un instant.' : 'Pas de date ouverte pour le moment. Écris à Nina, elle te prévient dès qu’une date ouvre.'}</div>`;
+  bkSes.innerHTML = empty + list + `<label class="bk-s gift" style="--i:${SESSIONS.length}"><input type="radio" name="bk-s" value="prive"${bkSel==='prive'?' checked':''}>
+      <span class="bk-day"><b>✦</b><span>privé</span></span><span><span class="nm">Atelier privé ou carte cadeau</span><span class="mt">Anniversaire, EVJF, entre amies… on en parle par email</span></span><span class="pr"></span></label>`;
+}
+function fillRecap(){
+  const sx = selSession(); if(!sx) return;
+  const a = byKey[sx.key];
+  bk.querySelectorAll('[data-recap]').forEach(el=>{
+    el.innerHTML = `${dayBadge(sx)}<span><span class="nm">${a.name}</span><br><span class="mt">${sx.w} ${fmtDate(sx).d} ${fmtDate(sx).m} · ${esc(sx.from)} – ${esc(sx.to)}</span></span>`;
+  });
+  updateTotal();
+}
+function updateTotal(){
+  const sx = selSession(); if(!sx) return;
+  const price = sx.price ?? byKey[sx.key].price, full = sx.cap - sx.taken < bkPeople;
+  $b('bk-people').textContent = bkPeople;
+  bk.querySelector('[data-bk-n="-1"]').disabled = bkPeople<=1;
+  bk.querySelector('[data-bk-n="1"]').disabled = bkPeople>=4;
+  $b('bk-total').innerHTML = full ? 'Pas assez de places : tu passes en <b>liste d’attente</b>'
+    : `Total <b>${price*bkPeople} €</b>, payé après confirmation`;
+  $b('bk-send').textContent = full ? 'Rejoindre la liste d’attente' : 'Envoyer ma demande';
+}
+
+function bkGo(n, instant){
+  const back = n < bkStep; bkStep = n;
+  bkForm.classList.toggle('back', back);
+  bk.querySelectorAll('.bk-pane').forEach(p=>p.classList.toggle('on', +p.dataset.step===n));
+  bk.querySelectorAll('.bk-prog i').forEach((i,k)=>i.classList.toggle('on', k < Math.min(n,3)));
+  bk.querySelector('[data-bk-back]').classList.toggle('off', n===1 || n===4);
+  bkForm.scrollTop = 0;
+  if(n===2 || n===3) fillRecap();
+  if(n===2) setupGoogle();
+  if(n===3 && gUser && !$b('bk-name').value) $b('bk-name').value = gUser.given_name || (gUser.name||'').split(' ')[0] || '';
+  const focusEl = n===1 ? (bkSes.querySelector('input:checked') || bkSes.querySelector('input'))
+    : n===3 ? $b('bk-name') : bk.querySelector(`.bk-pane[data-step="${n}"] h2`);
+  if(focusEl && !instant) setTimeout(()=>focusEl.focus({preventScroll:true}), 60);
+  else if(focusEl) focusEl.focus({preventScroll:true});
+}
+function nextAfterPick(){
+  if(bkSel==='prive'){
+    const body = `Bonjour Nina,\n\nJe voudrais organiser un atelier privé ou offrir une carte cadeau.\n\n`;
+    window.location.href = `mailto:${MAIL}?subject=${encodeURIComponent('Atelier privé ou carte cadeau')}&body=${encodeURIComponent(body)}`;
+    $b('bk-e1').textContent = `Ta messagerie s’ouvre. Si rien ne s’ouvre, écris à ${MAIL}.`;
+    return;
+  }
+  if(!selSession()){ $b('bk-e1').textContent = 'Choisis un atelier et une date.'; return; }
+  $b('bk-e1').textContent = '';
+  bkGo(signedIn() ? 3 : 2);
+}
+
+function openBk(id){
+  bkLastFocus = document.activeElement;
+  if(id && (id==='prive' || SESSIONS.some(x=>x.id===String(id)))) bkSel = String(id);
+  if(bkStep===4){ bkStep = 1; }
+  renderBkSessions();
+  bk.hidden = false; bk.classList.remove('closing');
+  document.documentElement.classList.add('bk-lock');
+  void bk.offsetWidth; bk.classList.add('open');
+  const start = (bkSel && bkSel!=='prive' && selSession()) ? (signedIn() ? 3 : 2) : 1;
+  bkStep = 0; bkGo(start, true);
+}
+function closeBk(){
+  if(bk.hidden || bk.classList.contains('closing')) return;
+  bk.classList.add('closing'); bk.classList.remove('open');
+  setTimeout(()=>{
+    bk.hidden = true; bk.classList.remove('closing');
+    document.documentElement.classList.remove('bk-lock');
+    $b('bk-conf').innerHTML = '';
+    if(bkStep===4){ bkSel = ''; bkPeople = 1; }
+    bkLastFocus?.focus?.({preventScroll:true});
+  }, reduceMotion ? 0 : 300);
+}
+
+/* ---- Google ---- */
+function showUser(){
+  const u = $b('bk-user'), on = signedIn();
+  u.hidden = !on; $b('bk-cont').hidden = !on; $b('bk-switch').hidden = !on;
+  $b('bk-gbtn').hidden = on;
+  if(!on) return;
+  u.innerHTML = '';
+  let av;
+  if(gUser.picture){ av = document.createElement('img'); av.src = gUser.picture; av.alt = ''; av.referrerPolicy = 'no-referrer'; }
+  else { av = document.createElement('span'); av.className = 'av'; av.textContent = (gUser.given_name||gUser.email||'?')[0].toUpperCase(); }
+  const t = document.createElement('span');
+  const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = gUser.name || gUser.given_name || '';
+  const em = document.createElement('div'); em.className = 'em'; em.textContent = gUser.email;
+  const ver = document.createElement('div'); ver.className = 'ver'; ver.textContent = '✓ Compte Google vérifié';
+  t.append(nm, em, ver); u.append(av, t);
+}
+function loadGis(){
+  if(gisLoaded) return gisLoaded;
+  gisLoaded = new Promise((res, rej)=>{
+    const sc = document.createElement('script');
+    sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+    sc.onload = res; sc.onerror = ()=>{ gisLoaded = null; rej(); };
+    document.head.appendChild(sc);
+  });
+  return gisLoaded;
+}
+let gisInit = false;
+async function setupGoogle(){
+  $b('bk-e2').textContent = '';
+  await bkConfig;
+  if(gClientId === null){                      // Google pas encore configuré : prénom + email classiques
+    $b('bk-gbtn').hidden = true; $b('bk-manual').hidden = false; $b('bk-why').hidden = true;
+    bk.querySelector('.bk-pane[data-step="2"] h2').textContent = 'Tes coordonnées';
+    return;
+  }
+  showUser();
+  if(signedIn()) return;
+  try{ await loadGis(); }catch(e){ $b('bk-e2').textContent = 'Google ne répond pas. Vérifie ta connexion et réessaie.'; return; }
+  if(!gisInit){
+    google.accounts.id.initialize({ client_id:gClientId, callback:onGoogle, ux_mode:'popup', auto_select:false, cancel_on_tap_outside:true, context:'signin', itp_support:true });
+    gisInit = true;
+  }
+  const box = $b('bk-gbtn'); box.innerHTML = '';
+  google.accounts.id.renderButton(box, { type:'standard', theme:'filled_black', size:'large', shape:'pill', text:'continue_with', logo_alignment:'left', locale:'fr', width: Math.min(320, Math.max(220, box.parentElement.clientWidth - 40)) });
+}
+function onGoogle(resp){
+  setCred(resp.credential);
+  if(!signedIn()){ $b('bk-e2').textContent = 'La connexion n’a pas abouti. Réessaie.'; return; }
+  showUser();
+  setTimeout(()=>{ if(bkStep===2) bkGo(3); }, reduceMotion ? 0 : 650);
+}
+
+/* ---- confetti ---- */
+function confetti(){
+  if(reduceMotion || !Element.prototype.animate) return;
+  const box = $b('bk-conf'), cols = ['#E9B949','#E7A9BA','#C9718A','#7D5A86','#4F7A55','#ffffff'];
+  for(let i=0;i<42;i++){
+    const c = document.createElement('i'); c.style.background = cols[i%cols.length]; box.appendChild(c);
+    const ang = Math.random()*Math.PI*2, dist = 120 + Math.random()*220;
+    c.animate([
+      { transform:'translate(-50%,-50%) rotate(0deg)', opacity:1 },
+      { transform:`translate(calc(-50% + ${Math.cos(ang)*dist}px), calc(-50% + ${Math.sin(ang)*dist*0.7 - 60}px)) rotate(${Math.random()*540}deg)`, opacity:1, offset:.55 },
+      { transform:`translate(calc(-50% + ${Math.cos(ang)*dist*1.1}px), calc(-50% + ${Math.sin(ang)*dist*0.7 + 220}px)) rotate(${Math.random()*900}deg)`, opacity:0 }
+    ], { duration:1500 + Math.random()*700, easing:'cubic-bezier(.2,.8,.4,1)', delay:250 + Math.random()*120, fill:'forwards' }).onfinish = ()=>c.remove();
+  }
+}
+
+/* ---- events ---- */
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-book]');
+  if(b){ e.preventDefault(); openBk(b.dataset.book); return; }
+  if(e.target.closest('[data-bk-close]')){ closeBk(); return; }
+  if(e.target.closest('[data-bk-back]')){ bkGo(bkStep===3 && !signedIn() && gClientId===null ? 2 : Math.max(1, bkStep-1)); return; }
+  const n = e.target.closest('[data-bk-n]');
+  if(n){ bkPeople = Math.min(4, Math.max(1, bkPeople + Number(n.dataset.bkN))); const o = $b('bk-people'); o.classList.remove('bump'); void o.offsetWidth; o.classList.add('bump'); updateTotal(); }
+});
+bkSes.addEventListener('pointerdown', ()=>{ bkFromPointer = Date.now(); });
+bkSes.addEventListener('change', e=>{
+  bkSel = e.target.value; $b('bk-e1').textContent = '';
+  if(Date.now() - bkFromPointer < 800) setTimeout(nextAfterPick, reduceMotion ? 0 : 280);
+});
+bkSes.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); bkSel = bkSes.querySelector('input:checked')?.value || bkSel; nextAfterPick(); } });
+$b('bk-cont').addEventListener('click', ()=>bkGo(3));
+$b('bk-switch').addEventListener('click', ()=>{ setCred(null); try{ google.accounts.id.disableAutoSelect(); }catch(e){} setupGoogle(); });
+$b('bk-mnext').addEventListener('click', ()=>{
+  const nm = $b('bk-mname'), em = $b('bk-memail');
+  const okN = !!nm.value.trim(), okE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim());
+  nm.setAttribute('aria-invalid', String(!okN)); em.setAttribute('aria-invalid', String(!okE));
+  if(!okN || !okE){ $b('bk-e2').textContent = !okN ? 'Indique ton prénom.' : 'Indique un email valide, par exemple prenom@mail.fr.'; (!okN?nm:em).focus(); return; }
+  $b('bk-e2').textContent = ''; if(!$b('bk-name').value) $b('bk-name').value = nm.value.trim(); bkGo(3);
+});
+document.addEventListener('keydown', e=>{
+  if(bk.hidden) return;
+  if(e.key==='Escape'){ e.preventDefault(); closeBk(); return; }
+  if(e.key==='Tab'){                                   // keep focus inside the pop-up
+    const f = [...bk.querySelectorAll('button,input,textarea,[tabindex]:not([tabindex="-1"]),iframe')].filter(el=>!el.disabled && el.offsetParent!==null && !(el.type==='radio' && !el.checked && bkSes.querySelector('input:checked')));
+    if(!f.length) return;
+    const first = f[0], last = f[f.length-1];
+    if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+  }
+});
+
+bkForm.addEventListener('submit', async e=>{
+  e.preventDefault();
+  if(bkStep !== 3) return;
+  const sx = selSession(); if(!sx){ bkGo(1); return; }
+  const name = $b('bk-name').value.trim();
+  if(!name){ $b('bk-e3').textContent = 'Indique ton prénom.'; $b('bk-name').setAttribute('aria-invalid','true'); $b('bk-name').focus(); return; }
+  $b('bk-name').setAttribute('aria-invalid','false');
+  const manual = gClientId === null;
+  if(!manual && !signedIn()){ setCred(null); bkGo(2); $b('bk-e2').textContent = 'Ta connexion Google a expiré. Reconnecte-toi.'; return; }
+  const btn = $b('bk-send'); btn.disabled = true; btn.innerHTML = 'Envoi <span class="dots"><i></i><i></i><i></i></span>';
+  $b('bk-e3').textContent = '';
+  try{
+    const r = await fetch('/api/bookings', { method:'POST', headers:{'content-type':'application/json'},
+      body: JSON.stringify({ session_id:Number(sx.id), name, email: manual ? $b('bk-memail').value.trim() : gUser.email,
+        people:bkPeople, skin:$b('bk-skin').value, message:$b('bk-msg').value, credential: manual ? undefined : gCred }) });
+    const j = await r.json().catch(()=>({ ok:false }));
+    if(r.status===401){ setCred(null); bkGo(2); $b('bk-e2').textContent = j.error || 'Reconnecte-toi avec Google.'; return; }
+    if(!j.ok) throw new Error(j.error || 'Envoi impossible.');
+    const wait = j.status==='waitlist', a = byKey[sx.key];
+    $b('bk-check').classList.toggle('wait', wait);
+    $b('bk-dh').textContent = wait ? `Tu es sur la liste, ${name} !` : `C’est noté, ${name} !`;
+    $b('bk-dp').textContent = wait
+      ? `L’atelier ${a.name} du ${sx.w} ${fmtDate(sx).d} ${fmtDate(sx).m} est complet. Nina te prévient par email dès qu’une place se libère.`
+      : `Ta demande pour l’atelier ${a.name} du ${sx.w} ${fmtDate(sx).d} ${fmtDate(sx).m} à ${sx.from} est bien arrivée. Nina te confirme ta place par email et t’envoie le lien de paiement.`;
+    $b('bk-skin').value = ''; $b('bk-msg').value = '';
+    bkGo(4); confetti(); loadSessions();
+  }catch(err){
+    $b('bk-e3').textContent = `${err.message} Si ça continue, écris à ${MAIL}.`;
+  }finally{ btn.disabled = false; updateTotal(); }
+});
+
 let agendaError = false;
 async function loadSessions(){
   try{
@@ -954,58 +1362,9 @@ async function loadSessions(){
     if(!j.ok) throw new Error(j.error);
     SESSIONS = j.sessions.filter(x=>byKey[x.atelier]).map(toSession); agendaError = false;
   }catch(err){ agendaError = true; }
-  renderSessions(); fillSelect(); updateUI(ORDER[si]);
+  renderSessions(); if(!bk.hidden && bkStep===1) renderBkSessions(); updateUI(ORDER[si]);
 }
 loadSessions();
-
-document.addEventListener('click', e=>{
-  const b = e.target.closest('[data-book]');
-  if(!b) return;
-  if(b){ fSession.value = b.dataset.book; }
-  document.getElementById('reserver').scrollIntoView({behavior: reduceMotion?'auto':'smooth'});
-  setTimeout(()=>document.getElementById('f-name').focus({preventScroll:true}), reduceMotion?0:700);
-});
-
-const form = document.getElementById('booking');
-form.addEventListener('submit', async e=>{
-  e.preventDefault();
-  const v = Object.fromEntries(new FormData(form));
-  const errs = {
-    name: v.name.trim() ? '' : 'Indique ton prénom.',
-    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) ? '' : 'Indique un email valide, par exemple prenom@mail.fr.',
-    session: v.session ? '' : 'Choisis un atelier et une date.',
-  };
-  let first = null;
-  for(const k in errs){
-    const input = form.elements[k];
-    document.getElementById('e-'+k).textContent = errs[k];
-    input.setAttribute('aria-invalid', String(!!errs[k]));
-    input.setAttribute('aria-describedby','e-'+k);
-    if(errs[k] && !first) first = input;
-  }
-  if(first){ first.focus(); return; }
-  const statusEl = document.getElementById('status');
-  if(v.session==='prive'){
-    const body = `Bonjour Nina,\n\nJe voudrais organiser un atelier privé ou offrir une carte cadeau.\nNombre de places : ${v.people}\nPrénom : ${v.name}\nEmail : ${v.email}\n${v.msg?`\n${v.msg}\n`:''}`;
-    window.location.href = `mailto:bonjour@ateliersdenina.fr?subject=${encodeURIComponent('Atelier privé ou carte cadeau')}&body=${encodeURIComponent(body)}`;
-    statusEl.textContent = 'Ta messagerie s’ouvre avec ta demande. Si rien ne s’ouvre, écris à bonjour@ateliersdenina.fr.';
-    return;
-  }
-  const btn = form.querySelector('[type=submit]');
-  btn.disabled = true; statusEl.textContent = 'Envoi de ta demande…';
-  try{
-    const r = await fetch('/api/bookings', { method:'POST', headers:{'content-type':'application/json'},
-      body: JSON.stringify({ session_id:Number(v.session), name:v.name, email:v.email, people:Number(v.people), skin:v.skin, message:v.msg }) });
-    const j = await r.json();
-    if(!j.ok) throw new Error(j.error || 'Envoi impossible.');
-    statusEl.textContent = j.status==='waitlist'
-      ? `C’est noté, ${v.name.trim()} : la session est complète, tu es sur liste d’attente. Nina te prévient par email si une place se libère.`
-      : `C’est noté, ${v.name.trim()} ! Ta demande est enregistrée. Nina te confirme ta place par email et t’envoie le lien de paiement.`;
-    form.reset(); loadSessions();
-  }catch(err){
-    statusEl.textContent = `${err.message} Si le problème continue, écris à bonjour@ateliersdenina.fr.`;
-  }finally{ btn.disabled = false; }
-});
 
 /* =========================================================
    LE PETIT LABO : mini-jeu (choisir, verser, mélanger, réserver)

@@ -138,6 +138,39 @@ function mailClient(env, s, b, kind) {
   });
 }
 
+/* ---------------- Google sign-in ----------------
+   GOOGLE_CLIENT_ID (variable) : l'identifiant client OAuth « Application Web » créé dans Google Cloud.
+   Quand il est défini, une réservation exige un jeton Google valide : l'email vient de Google, pas d'un champ libre. */
+let jwksCache = { at: 0, keys: [] };
+const b64u = (str) => Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4)), (c) => c.charCodeAt(0));
+async function googleKeys(force) {
+  if (!force && jwksCache.keys.length && Date.now() - jwksCache.at < 3600e3) return jwksCache.keys;
+  const r = await fetch('https://www.googleapis.com/oauth2/v3/certs', { cf: { cacheTtl: 3600 } });
+  if (!r.ok) throw new Error('jwks ' + r.status);
+  jwksCache = { at: Date.now(), keys: (await r.json()).keys || [] };
+  return jwksCache.keys;
+}
+async function verifyGoogle(token, clientId, keysFn = googleKeys) {
+  if (typeof token !== 'string' || token.split('.').length !== 3 || token.length > 4096) return null;
+  const [h, p, sig] = token.split('.');
+  let header, payload;
+  try { header = JSON.parse(new TextDecoder().decode(b64u(h))); payload = JSON.parse(new TextDecoder().decode(b64u(p))); } catch { return null; }
+  if (header.alg !== 'RS256' || !header.kid) return null;
+  let jwk = (await keysFn(false)).find((k) => k.kid === header.kid);
+  if (!jwk) jwk = (await keysFn(true)).find((k) => k.kid === header.kid);
+  if (!jwk) return null;
+  const key = await crypto.subtle.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: 'RS256', ext: true },
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(sig), new TextEncoder().encode(h + '.' + p));
+  const now = Date.now() / 1000;
+  if (!ok) return null;
+  if (!['accounts.google.com', 'https://accounts.google.com'].includes(payload.iss)) return null;
+  if (payload.aud !== clientId) return null;
+  if (!(payload.exp > now - 30) || (payload.iat && payload.iat > now + 300)) return null;
+  if (payload.email_verified !== true || !payload.email) return null;
+  return payload;
+}
+
 /* ---------------- queries ---------------- */
 const SESSION_SELECT = `SELECT s.*, COALESCE(SUM(CASE WHEN b.status IN ${COUNTED} THEN b.people END), 0) AS booked,
   COALESCE(SUM(CASE WHEN b.status = 'waitlist' THEN b.people END), 0) AS waiting
@@ -157,7 +190,14 @@ async function createBooking(request, env, ctx) {
   const b = await readJson(request);
   if (!b) return fail(400, 'Requête illisible.');
   const sessionId = int(b.session_id, 1, 1e9);
-  const name = str(b.name, 80), email = str(b.email, 120).toLowerCase();
+  let name = str(b.name, 80), email = str(b.email, 120).toLowerCase();
+  if (env.GOOGLE_CLIENT_ID) {
+    if (!b.credential) return fail(401, 'Connecte-toi avec Google pour réserver.');
+    const g = await verifyGoogle(b.credential, env.GOOGLE_CLIENT_ID);
+    if (!g) return fail(401, 'Ta connexion Google a expiré. Reconnecte-toi pour envoyer ta demande.');
+    email = String(g.email).toLowerCase().slice(0, 120);
+    name = name || str(g.given_name || g.name || '', 80);
+  }
   const people = int(b.people ?? 1, 1, 4);
   if (!sessionId) return fail(400, 'Choisis un atelier et une date.');
   if (!name) return fail(400, 'Indique ton prénom.');
@@ -289,6 +329,7 @@ export default {
     }
     try {
       if (path === '/api/sessions' && method === 'GET') return json({ ok: true, sessions: await publicSessions(env) });
+      if (path === '/api/config' && method === 'GET') return json({ ok: true, googleClientId: env.GOOGLE_CLIENT_ID || null });
       if (path === '/api/bookings' && method === 'POST') return await createBooking(request, env, ctx);
       if (path.startsWith('/api/admin/')) return await admin(request, env, path, method, ctx);
       return fail(404, 'Route inconnue.');
@@ -298,3 +339,4 @@ export default {
     }
   },
 };
+
